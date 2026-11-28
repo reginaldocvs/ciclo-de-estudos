@@ -5,7 +5,11 @@ cd "$(dirname "$0")"
 O=saida
 F=dados/exemplo.json
 mkdir -p $O/reg $O/rvf $O/aci $O/shot
-r(){ n="$1"; shift; out=$(timeout 900 "$@" 2>&1); rc=$?; if [ $rc -ne 0 ] || echo "$out" | grep -qiE "FALHA|EXCEÇÃO|pageerror|Error:|TypeError|ReferenceError"; then echo "FALHA $n"; echo "$out" | grep -iE "FALHA|EXCEÇÃO|pageerror|Error:" | head -4 | cut -c1-240 | sed 's/^/      /'; else echo "OK    $n"; fi; }
+# Vários testes ao mesmo tempo (J, padrão 3; a bateria 4, da sincronização, sempre um por vez): cada um no seu navegador; o resultado sai na ordem de sempre.
+# Uso: J=1 bash todos.sh 3 roda um por vez, como antes.
+J=${J:-3};[ "$1" = 4 ] && J=1;TMP=$(mktemp -d);N=0
+r1(){ n="$1"; shift; out=$(timeout 900 "$@" 2>&1); rc=$?; if [ $rc -ne 0 ] || echo "$out" | grep -qiE "FALHA|EXCEÇÃO|pageerror|Error:|TypeError|ReferenceError"; then echo "FALHA $n"; echo "$out" | grep -iE "FALHA|EXCEÇÃO|pageerror|Error:" | head -4 | cut -c1-240 | sed 's/^/      /'; else echo "OK    $n"; fi; }
+r(){ N=$((N+1)); local f=$TMP/$(printf %04d $N); if [ "$J" -le 1 ]; then r1 "$@" | tee "$f"; return; fi; r1 "$@" > "$f" & while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do wait -n; done; }
 case "$1" in
 1) r e2e node lint/e2e.mjs $O/reg; r sweep node lint/sweep.mjs $O/reg; r fitdlg node lint/fitdlg.mjs; r sheetall node lint/sheetall.mjs; r hdrpad node lint/hdrpad.mjs ;;
 2) for t in bkskip bkmove bkstale bkitems qrow rfchk backnav rvfoco rvfmeta; do r $t node lint/$t.mjs $O/rvf 390; done; r swapanim node lint/swapanim.mjs 390
@@ -22,3 +26,7 @@ case "$1" in
    r tpclamp node lint/tpclamp.mjs $F "$O"; r pdaddlist node lint/pdaddlist.mjs dados/rico.json "$O"; for w in 390 1280; do r alinha1-$w node lint/alinha1.mjs dados/rico.json "$O" $w; done; r bkremind node lint/bkremind.mjs $F "$O" ;;
 4) r simsync node lint/simsync.mjs $F "$O"; r simsync2 node lint/simsync2.mjs $F "$O"; r simsync3 node lint/simsync3.mjs $F "$O"; r syncidle node lint/syncidle.mjs $F "$O"; r syncwarn node lint/syncwarn.mjs $F "$O"; r qzsync node lint/qzsync.mjs $F "$O"; r usaraqui node lint/usaraqui.mjs ;;
 esac
+wait
+[ "$J" -gt 1 ] && cat "$TMP"/* 2>/dev/null
+ok=$(cat "$TMP"/* 2>/dev/null | grep -c "^OK");fa=$(cat "$TMP"/* 2>/dev/null | grep -c "^FALHA");rm -rf "$TMP"
+echo "$ok OK, $fa falhas"
