@@ -19,7 +19,7 @@ ok(JSON.stringify(D.parts)==='[6,6,6]'&&D.q==='s','caderno de 18 em 3 partes de 
 /* aba Sessões e Ciclo */
 await ev(()=>{tab='rev';render()});await W(200);await ev(()=>document.querySelector('[data-act=rvt][data-id=sessoes]').click());await W(300);
 let r=await ev(()=>{const c=document.querySelector('.srsc .srqcad');return c?{t:c.textContent.replace(/\s+/g,' '),n:(c.querySelector('.qnb')||{}).textContent,st:!!c.querySelector('.qst')}:null});
-ok(r&&/^Sessão de \d\d\/\d\d/.test(r.t.trim())&&/6 questões/.test(r.t)&&r.n==='6'&&!r.st&&/Resolver/.test(r.t),'aba Sessões: "Sessão de dd/mm · 6 questões", o 6 clicável (sem − e + na linha) e Resolver '+JSON.stringify(r));
+ok(r&&/^Caderno de crase\s*·?\s*Sessão 1\s*·?\s*\d\d\/\d\d/.test(r.t.trim())&&/6 questões/.test(r.t)&&r.n==='6'&&!r.st&&/Resolver/.test(r.t),'aba Sessões: "Caderno de crase · Sessão 1 · dd/mm · 6 questões", o 6 clicável (sem − e + na linha) e Resolver '+JSON.stringify(r));
 await ev(()=>{tab='ciclo';render()});await W(250);ok(await ev(()=>!!document.querySelector('.srvc .srqcad [data-act=srqgo]')),'o cartão do Ciclo também tem a linha do caderno');
 /* número clicável a partir da página */
 await ev(()=>document.querySelector('.srvc .srqcad .qnb').click());await W(250);

@@ -45,9 +45,20 @@ async function srvReview(id){if(!SRV)return;/* repetição da disciplina no cicl
  if(z.due||z.nw||z.card)ok(false,'sessões: depois de registrar continua na vez '+JSON.stringify({due:z.due,nw:z.nw,card:z.card}));st.sessConc=Math.max(st.sessConc,z.fin)}
 const errTot=()=>errs.length;
 /* pontos de revisão do ciclo: registra cada disciplina do bloco (com acertos por aula) */
+/* caderno na revisão de bloco (etapa 5): às vezes liga um caderno a uma sessão do bloco; abre a disciplina, confere uma linha por sessão com caderno,
+   resolve e confere o placar; ao registrar a disciplina, um registro qtipo 'b' com o rid do bloco */
+const BQV={cad:0,vis:0,res:0,reg:0};
+async function bkqSim(id){const r=await x.ev(id=>{const b=blkCur();if(!b)return null;let made=0;const L=blkSes(b).filter(x=>{const sb=subjAny(pkey(x))||subjAny(x.subj),base=sb&&(sb.of?S.subjects.find(y=>y.id===sb.of)||sb:sb);return base&&base.id===id&&!qCadOf(x.ses||x.id)});
+  if(L.length&&Math.random()<.5){const k=L[0].ses||L[0].id,qs=Array.from({length:8},(_,i)=>({id:uid(),n:i+1,dis:'',tp:i%2?'A':'B',t:'CE',tb:null,cm:'',en:'Sim bloco '+k+' '+i,al:null,g:'C',c:{}})),cid=uid();qcL().push({id:cid,subj:id,ses:k,nome:'Sim bloco',n:8,ce:8,me:0,d:today()});qSave(cid,{qs});made=1}
+  ui.bko=blkKey(b).replace(':','.')+'|'+id;save();render();const U=bkQ(b,id);return {made,u:U.map(u=>({key:u.key,cid:u.cid,n:u.ids.length})),dom:document.querySelectorAll('#app .blkc .bkqcad [data-act=bkqgo]').length,rid:bkRid(b)}},id);
+ if(!r)return null;BQV.cad+=r.made;if(r.dom!==r.u.length)ok(false,'revisão de bloco: uma linha de caderno por sessão com caderno '+JSON.stringify(r));if(!r.u.length)return null;BQV.vis+=r.u.length;if(Math.random()<.3)return null;
+ await x.ev(k=>{const e=[...document.querySelectorAll('#app .blkc [data-act=bkqgo]')].find(e=>e.dataset.id===k);e&&e.click()},r.u[0].key);await W(250);const n=await x.ev(()=>ui.qz?ui.qz.ids.length:0);if(n!==r.u[0].n)ok(false,'revisão de bloco: Resolver abre todas as questões do caderno '+n+' de '+r.u[0].n);
+ for(let i=0;i<n;i++){await x.ev(()=>qAns(Math.random()<.7?'C':'E'));await W(30);await x.ev(()=>document.querySelector('.qznav [data-act=qnext]')?.click());await W(40)}
+ await x.ev(()=>{ui.qz=null;render()});await W(200);const sc=await x.ev(k=>!!(S.bkqd||{})[k],r.u[0].key);ok(sc,'revisão de bloco: placar do caderno guardado até registrar');if(!sc)return null;BQV.res++;return {...r.u[0],rid:r.rid,sid:id}}
+async function bkqAfter(u){if(!u)return;const c=await x.ev(u=>({n:S.sessions.filter(x=>x.qtipo==='b'&&x.qcad===u.cid&&x.rid===u.rid&&x.subj===u.sid).length,qd:!!(S.bkqd||{})[u.key]}),u);ok(c.n===1&&!c.qd,'revisão de bloco: o placar virou registro do bloco '+JSON.stringify(c));BQV.reg++}
 async function blocks(){for(let g=0;g<6;g++){if(await vis('bkback'))await W(300);const ids=await x.ev(()=>blkCur()?[...document.querySelectorAll('#app [data-act=bkreg]')].filter(e=>e.offsetParent).map(e=>e.dataset.id):null);if(!ids)return;
  await once('ponto-de-revisao');
- for(const id of ids){await x.act('bkreg',id);st.acertos+=await fillAc();if(!shotOnce.has('ponto-registro')){shotOnce.add('ponto-registro');await shot('ponto-registro')}await x.submit('#modal form[data-f=bkreg]');await W(250);st.blocos++}
+ for(const id of ids){const bq=await bkqSim(id);await x.act('bkreg',id);st.acertos+=await fillAc();if(!shotOnce.has('ponto-registro')){shotOnce.add('ponto-registro');await shot('ponto-registro')}await x.submit('#modal form[data-f=bkreg]');await W(250);st.blocos++;await bkqAfter(bq)}
  await x.ev(()=>{const e=[...document.querySelectorAll('#app [data-act=blkend]')].find(e=>e.offsetParent);e&&e.click()});await W(300)}}
 /* atrasadas (SRV=1): às vezes, pela aba Sessões, põe em dia parte das atrasadas de uma disciplina fora da vez */
 async function lateReviews(){if(!SRV||rnd()>.35)return;const ids=await x.ev(()=>srSubs().filter(s=>!srDue(s.id)&&srLate(s.id).length).map(s=>s.id));if(!ids.length)return;
@@ -159,7 +170,7 @@ async function groupReview(){await tabTo('rev');await x.ev(()=>{const b=document
  const g=await x.ev(()=>{const o=rgInfo().list.find(o=>o.st==='disponivel');return o?o.g.id:null});if(!g)return false;
  await once('grupo-disponivel');await x.act('rvstart',g);ok(await x.ev(()=>S.type==='review'&&!!S.rv),'grupo '+g+': revisão iniciada');
  for(let i=0;i<12;i++){const id=await x.ev(()=>{if(!S.rv)return null;const s=actives().find(s=>!gDone(s));return s?s.id:null});if(!id)break;
-  await x.ev(id=>{const s=S.subjects.find(z=>z.id===id);rvRows(s).forEach(o=>o.rows.forEach(r=>S.checked[r.k]=true));render()},id);await once('grupo-revisando');
+  await x.ev(id=>{const s=S.subjects.find(z=>z.id===id);rvRows(s).forEach(o=>o.rows.forEach(r=>S.checked[r.k]=true));render()},id);await once('grupo-revisando');await rvqSim(id);
   await x.act('rreg',id);st.acertos+=await fillAc();const m=await x.ev(id=>fmt(Math.max(1,S.subjects.find(s=>s.id===id).goal-prog(id))),id);await x.fill('#modal input[name=m]',m);await x.submit('#modal form[data-f=man]');await W(250)}
  if(await x.ev(()=>!!S.rv)){await vis('rvend');await W(400)}
  const done=await x.ev(g=>!S.rv&&S.reviewed&&!!S.reviewed[g],g);ok(done,'grupo '+g+' revisado');if(done)st.grupos++;await once('grupo-fim');return done}
@@ -232,7 +243,7 @@ if(P2){for(const pl of [PA,PB]){await plSwitch(pl,'fim');await topicReviews();co
  ok(st.trocas>=+ND-1,'trocou de plano '+st.trocas+' vezes')}
 const fim=await x.ev(()=>({cy:S.cycle,ses:S.sessions.filter(s=>!s.review).length,rev:S.sessions.filter(s=>s.review).length,trvAg:trvList().length,due:trvDue().length,late:trvDue().filter(o=>o.due<today()).length,cyLast:S.cyrv&&S.cyrv.last,rv:!!S.rv}));
 info('fim: '+JSON.stringify(fim));info('contagem: '+JSON.stringify(st));
-if(P2){ok(crDone,'plano por ciclos fez o ciclo de revisão');ok(st.grupos>=1,'plano por grupos fez '+st.grupos+' revisão(ões) de grupo')}else if(MODE==='ciclos'){const NN=+(process.env.CYN||5);ok(crDone,'fez o ciclo de revisão (ciclos '+(c00)+' a '+(c00+NN-1)+')');ok(fim.cyLast>=c00+NN-1,'última revisão por ciclos cobre até o ciclo '+fim.cyLast);ok(RVQ.cad>0&&RVQ.res>0,'questões do caderno no ciclo de revisão: '+JSON.stringify(RVQ))}else ok(st.grupos>=1,'fez '+st.grupos+' revisão(ões) de grupo');
+if(P2){ok(crDone,'plano por ciclos fez o ciclo de revisão');ok(st.grupos>=1,'plano por grupos fez '+st.grupos+' revisão(ões) de grupo')}else if(MODE==='ciclos'){const NN=+(process.env.CYN||5);ok(crDone,'fez o ciclo de revisão (ciclos '+(c00)+' a '+(c00+NN-1)+')');ok(fim.cyLast>=c00+NN-1,'última revisão por ciclos cobre até o ciclo '+fim.cyLast);ok(RVQ.vis>0&&RVQ.res>0,'questões do caderno no ciclo de revisão: '+JSON.stringify(RVQ))}else{if(st.grupos&&RVQ.vis)ok(RVQ.res>0,'questões do caderno na revisão por grupos: '+JSON.stringify(RVQ));ok(st.grupos>=1,'fez '+st.grupos+' revisão(ões) de grupo')};
 if(SRV){ok(st.sessoes>0||st.srCob>0,'fez '+st.sessoes+' revisões por sessões; '+(st.srCob||0)+' vezes a rodada já estava coberta por outra revisão ('+st.sessMk+' de '+st.sessLista+' itens marcados, '+(st.atras||0)+' de atrasadas com '+(st.atrasIt||0)+' itens, '+st.sessPul+' puladas, '+st.sessAc+' com acertos por aula); '+st.sessConc+' itens com ✓ na disciplina com mais');
  await tabTo('rev');await x.ev(()=>{const b=document.querySelector('[data-act=rvt][data-id=sessoes]');b&&b.click()});await W(300);await shot('sessoes-aba',true);
  ok(await x.ev(()=>!!document.querySelector('.srsc')),'aba Sessões com as disciplinas')}
@@ -244,7 +255,7 @@ if(RQ){const c=await x.ev(()=>{const B=rqSubs(),cnt=b=>new Set(S.sessions.filter
  if(c.adv){await x.ev(id=>{ui.open.add('rqs:'+id);render()},c.adv);await W(200);await x.ev(id=>{const e=document.querySelector(`[data-act=rqadv][data-id="${id}"]`);e&&e.click()},c.adv);await W(300);
   const n0=await x.ev(id=>rqInfo(id).rows.filter(r=>r.vz.some(v=>v.st==='fu')).length,c.adv);await shot('questoes-adiantar');await x.submit('#modal form[data-f=rqreg]');await W(300);
   const z=await x.ev(id=>({pend:rqDue(id).length,open:!!document.querySelector('[data-f=rqreg]')}),c.adv);ok(!z.pend&&!z.open,'rq: Adiantar registrou tudo ('+n0+' sessões com revisões futuras) '+JSON.stringify(z))}}
-ok(st.topicos>0,'fez '+st.topicos+' revisões por tópico ('+st.acTop+' com acertos por aula)');ok(TQV.cad>0&&TQV.reg>0,'caderno na revisão por tópico: '+JSON.stringify(TQV));if(SRV&&st.sessoes>2)ok(SQV.res>0&&SQV.reg>0,'caderno na revisão por sessões: '+JSON.stringify(SQV));else if(SRV)console.log('      caderno na revisão por sessões: poucas revisões por sessões para conferir '+JSON.stringify(SQV));ok(fim.late===0,'nenhuma revisão por tópico atrasada');
+ok(st.topicos>0,'fez '+st.topicos+' revisões por tópico ('+st.acTop+' com acertos por aula)');ok(TQV.cad>0&&TQV.reg>0,'caderno na revisão por tópico: '+JSON.stringify(TQV));if(BQV.vis>2)ok(BQV.res>0&&BQV.reg>0,'caderno na revisão de bloco: '+JSON.stringify(BQV));else console.log('      caderno na revisão de bloco: poucas para conferir '+JSON.stringify(BQV));if(SRV&&st.sessoes>2)ok(SQV.res>0&&SQV.reg>0,'caderno na revisão por sessões: '+JSON.stringify(SQV));else if(SRV)console.log('      caderno na revisão por sessões: poucas revisões por sessões para conferir '+JSON.stringify(SQV));ok(fim.late===0,'nenhuma revisão por tópico atrasada');
 await tabTo('reg');await once('historico');await x.ev(()=>{const b=[...document.querySelectorAll('#app button')].find(b=>b.offsetParent&&b.textContent.trim()==='Ciclos');b&&b.click()});await W(300);await shot('historico-ciclos');
 await tabTo('st');await once('estatisticas');await shot('estatisticas-pagina',true);
 await tabTo('rev');await x.ev(()=>{const b=document.querySelector('[data-act=rvcalm]');b&&b.click()});await W(400);await shot('calendario');

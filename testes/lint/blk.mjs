@@ -22,7 +22,7 @@ await reg(A[0].id);
 ok(/Revisão de bloco/.test(await x.ev(()=>document.querySelector('#app .nwnext')?.innerText||'')),'Agora da 2ª mostra "Depois · Revisão de bloco"');
 await reg(A[1].id);
 ok(await x.ev(()=>!!document.querySelector('#app .blkc')),'vez do bloco: cartão aparece');
-const t0=await app();ok(!/Tópico B1/.test(t0)&&/1 tópico · 1 aula/.test(t0),'disciplinas começam fechadas, com resumo');
+const t0=await app();ok(!/Tópico B1/.test(t0)&&/1 tópico\s*·?\s*1 aula/.test(t0),'disciplinas começam fechadas, com resumo');
 const tg=await x.ev(()=>[...document.querySelectorAll('#app [data-act=bktog]')].map(e=>e.dataset.id));await x.act('bktog',tg[0]);let t1=await app();ok(/Tópico B1/.test(t1)&&!/Tópico B2/.test(t1),'abrir a 1ª mostra só ela');
 await x.act('bktog',tg[1]);t1=await app();ok(!/Tópico B1/.test(t1)&&/Tópico B2/.test(t1),'abrir a 2ª fecha a 1ª');
 ok(!/Revise antes de começar/i.test(t1),'sem "Revise antes" na vez do bloco');

@@ -34,7 +34,7 @@ await p.screenshot({path:`saida/qzrvt-engrenagem-${w}.png`});
 /* linha do tópico: N questões, número clicável até desta vez + de fora */
 await ev(k=>{tab='rev';ui.qcad=null;ui.qdv=null;render()},D.k);await W(250);await ev(()=>document.querySelector('[data-act=rvt][data-id=topicos]').click());await W(250);await ev(k=>{ui.open.add('tdi:'+k);render()},D.k);await W(250);
 r=await ev(()=>{const c=document.querySelector('.tqcad');return c?{t:c.textContent.replace(/\s+/g,' '),v:c.querySelector('.qnb').textContent,mx:c.querySelector('.qnb').dataset.mx}:null});
-ok(r&&/Caderno\s*·?\s*2 questões/.test(r.t)&&r.v==='2'&&r.mx==='12','linha do tópico: "2 questões", número 2, até 12 (2 + 10 de fora) '+JSON.stringify(r));
+ok(r&&/^Caderno de crase\s*·?\s*Sessão 1\s*·?\s*\d\d\/\d\d\s*·?\s*2 questões/.test(r.t.trim())&&r.v==='2'&&r.mx==='12','linha do tópico: "Caderno de crase · Sessão 1 · dd/mm · 2 questões", número 2, até 12 (2 + 10 de fora) '+JSON.stringify(r));
 await ev(()=>document.querySelector('.tqcad .qnb').click());await W(250);
 r=await ev(()=>{const d=document.querySelector('.qndlg');return d?d.textContent.replace(/\s+/g,' '):null});ok(r&&/Quantas resolver agora/.test(r)&&/até 12/.test(r)&&/Caderno com 20 · 10 nas revisões · 10 de fora/.test(r)&&!/Voltar a/.test(r),'o número abre a janelinha: até 12, "Caderno com 20 · 10 nas revisões · 10 de fora", sem "Voltar a 2" ainda '+JSON.stringify(r));
 await ev(()=>document.querySelector('.qndlg [data-act=qnw][data-d="1"]').click());await W(150);await ev(()=>document.querySelector('.qndlg [data-act=qnw][data-d="1"]').click());await W(150);
