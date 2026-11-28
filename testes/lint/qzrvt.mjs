@@ -1,6 +1,6 @@
 /* Caderno na revisão por tópico (etapa 2) e o motor das fatias por tipo:
    - o caderno da sessão se divide em uma fatia por intervalo (5); cada tipo (por questões e por tópico) tem a sua divisão;
-   - a linha do tópico e a janela Registrar revisão mostram "N desta revisão", o número com − e + (menos, ou mais com as de fora) e Resolver;
+   - a linha do tópico e a janela Registrar revisão mostram "N questões" com o número clicável (abre "Quantas resolver agora": menos, ou mais com as de fora) e Resolver;
    - ao terminar, o placar aparece na janela; ao registrar, vira um registro (qcad, qpart, qtipo 't') e a fatia fica fixa (com as que entraram a mais);
    - na vez seguinte voltam as erradas e as que ficaram sem resposta; apagar o registro solta a fatia;
    - engrenagem: "Quantas entram" (total) e "Como dividir" (por igual, mais no começo, mais no fim, %), por tipo;
@@ -31,12 +31,16 @@ r=await ev(c=>({L:qPartsOf(c,'t').map(L=>L.length),out:qOut(c,'t').length,q:qPar
 ok(JSON.stringify(r.L)==='[2,2,2,2,2]'&&r.out===10&&JSON.stringify(r.q)==='[7,7,6]','Quantas entram = 10, por igual: 2·2·2·2·2 e 10 fora; a revisão por questões não muda '+JSON.stringify(r));
 ok(await ev(()=>/2 · 2 · 2 · 2 · 2 questões · 10 fora das revisões/.test(document.querySelector('.qzdvp').textContent)),'a engrenagem mostra a conta');
 await p.screenshot({path:`saida/qzrvt-engrenagem-${w}.png`});
-/* linha do tópico: N desta revisão, número com − e + até desta vez + de fora */
+/* linha do tópico: N questões, número clicável até desta vez + de fora */
 await ev(k=>{tab='rev';ui.qcad=null;ui.qdv=null;render()},D.k);await W(250);await ev(()=>document.querySelector('[data-act=rvt][data-id=topicos]').click());await W(250);await ev(k=>{ui.open.add('tdi:'+k);render()},D.k);await W(250);
-r=await ev(()=>{const c=document.querySelector('.tqcad');return c?{t:c.textContent.replace(/\s+/g,' '),v:c.querySelector('.qsin').value,mx:c.querySelector('.qsin').dataset.mx}:null});
-ok(r&&/Caderno\s*·?\s*2 desta revisão/.test(r.t)&&r.v==='2'&&r.mx==='12','linha do tópico: "2 desta revisão", número 2, até 12 (2 + 10 de fora) '+JSON.stringify(r));
-await ev(()=>document.querySelector('.tqcad [data-act=qns][data-d="1"]').click());await W(150);await ev(()=>document.querySelector('.tqcad [data-act=qns][data-d="1"]').click());await W(150);
-ok(await ev(()=>document.querySelector('.tqcad .qsin').value==='4'&&!!document.querySelector('.tqcad [data-act=qnr]')),'+ duas vezes: 4, com ↺ para voltar ao padrão');
+r=await ev(()=>{const c=document.querySelector('.tqcad');return c?{t:c.textContent.replace(/\s+/g,' '),v:c.querySelector('.qnb').textContent,mx:c.querySelector('.qnb').dataset.mx}:null});
+ok(r&&/Caderno\s*·?\s*2 questões/.test(r.t)&&r.v==='2'&&r.mx==='12','linha do tópico: "2 questões", número 2, até 12 (2 + 10 de fora) '+JSON.stringify(r));
+await ev(()=>document.querySelector('.tqcad .qnb').click());await W(250);
+r=await ev(()=>{const d=document.querySelector('.qndlg');return d?d.textContent.replace(/\s+/g,' '):null});ok(r&&/Quantas resolver agora/.test(r)&&/até 12/.test(r)&&/Caderno com 20 · 10 nas revisões · 10 de fora/.test(r)&&!/Voltar a/.test(r),'o número abre a janelinha: até 12, "Caderno com 20 · 10 nas revisões · 10 de fora", sem "Voltar a 2" ainda '+JSON.stringify(r));
+await ev(()=>document.querySelector('.qndlg [data-act=qnw][data-d="1"]').click());await W(150);await ev(()=>document.querySelector('.qndlg [data-act=qnw][data-d="1"]').click());await W(150);
+ok(await ev(()=>document.querySelector('.qnwin').value==='4'&&/Voltar a 2/.test((document.querySelector('.qndlg [data-act=qnrs]')||{}).textContent||'')),'+ duas vezes na janelinha: 4, com "Voltar a 2"');
+await ev(()=>document.querySelector('.qndlg [data-act=qnok]').click());await W(250);
+ok(await ev(()=>!document.querySelector('.qndlg')&&document.querySelector('.tqcad .qnb').textContent==='4'&&document.querySelector('.tqcad .qnb').classList.contains('on')),'Salvar: a linha mostra 4 em destaque (diferente do padrão)');
 await p.screenshot({path:`saida/qzrvt-linha-${w}.png`});
 ok(await ev(()=>document.documentElement.scrollWidth<=innerWidth),'sem rolagem para o lado');
 /* janela Registrar, resolver 4 (2 desta vez + 2 de fora), 3 certas */

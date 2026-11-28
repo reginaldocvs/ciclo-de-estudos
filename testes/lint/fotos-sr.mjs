@@ -1,0 +1,28 @@
+/* Fotos da etapa 3: caderno na revisão por sessões. Uso: node lint/fotos-sr.mjs [largura=390] */
+import {open,mk,W} from './lib.mjs';import fs from 'fs';
+const w=+(process.argv[2]||390);
+const S0=JSON.parse(fs.readFileSync('dados/exemplo.json','utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;S0.sessions=[];S0.progress={};S0.srvPt=[];delete S0.qc;delete S0.qnow;S0.qfim={rv:false,cad:false};
+const {b,p,errs}=await open({data:{'ciclo-estudos-v2':JSON.stringify(S0),'ciclo-welcome-skip':'1'},w,h:w<500?844:900});const x=mk(p);const ev=(f,...a)=>x.ev(f,...a);
+const J=n=>JSON.stringify(Array.from({length:n},(_,i)=>({numero:i+1,disciplina:'X',topico:i%2?'Regência':'Crase',tipo:'CE',enunciado:'Item '+(i+1)+'.',gabarito:'C'})));
+const D=await ev(j=>{const s=current();S.srv={on:true,n:2,y:3,start:addD(today(),-10)};s.topics.unshift({id:'cg',name:'Crase e regência',done:false,links:[]});
+ S.sessions.push({id:'a1',ses:'a1',subj:s.id,topic:'cg',min:40,cycle:S.cycle,set:1,review:false,kind:'aula',date:addD(today(),-3),items:[{kind:'aula',name:'Aula de crase',link:''}]});
+ S.sessions.push({id:'a2',ses:'a2',subj:s.id,topic:'cg',min:30,cycle:S.cycle,set:1,review:false,kind:'aula',date:addD(today(),-1),items:[{kind:'aula',name:'Aula de regência',link:''}]});
+ const P=qPrev({txt:j}),id=uid();qcL().push({id,subj:s.id,ses:'a1',nome:'Caderno de crase',n:P.qs.length,ce:P.qs.length,me:0,d:today()});qSave(id,{qs:P.qs});save();render();
+ return {sid:s.id,cid:id,Q:srQ(s.id).map(u=>({i:u.i,n:u.ids.length})),parts:qPartsOf(id,'s').map(L=>L.length)}},J(18));
+console.log(JSON.stringify(D));
+await ev(()=>{tab='ciclo';render()});await W(300);
+await ev(()=>{const e=document.querySelector('.srvc');e&&e.scrollIntoView()});await W(200);await p.screenshot({path:`saida/sr-ciclo-${w}.png`});
+await ev(()=>{tab='rev';render()});await W(200);await ev(()=>{const e=document.querySelector('[data-act=rvt][data-id=sessoes]');e&&e.click()});await W(300);
+await ev(()=>{const e=document.querySelector('.srqcad');e&&e.scrollIntoView({block:'center'})});await W(200);await p.screenshot({path:`saida/sr-aba-${w}.png`});
+await ev(c=>{qcM(c).dv={s:{t:12,k:'eq'}};render()},D.cid);await W(200);await ev(()=>document.querySelector('.srqcad .qnb').click());await W(400);await p.screenshot({path:`saida/sr-janela-fora-${w}.png`});await ev(c=>{ui.qn=null;delete qcM(c).dv;render()},D.cid);await W(300);
+await ev(()=>document.querySelector('.srqcad .qnb').click());await W(400);await p.screenshot({path:`saida/sr-janela-${w}.png`});
+await ev(()=>document.querySelector('.qndlg [data-act=qnw][data-d="-1"]').click());await W(150);await ev(()=>document.querySelector('.qndlg [data-act=qnw][data-d="-1"]').click());await W(150);await p.screenshot({path:`saida/sr-janela4-${w}.png`});await ev(()=>{const st=document.createElement('style');st.id='tmpdiv';st.textContent='.qnct{padding-bottom:10px;border-bottom:1px solid var(--line)}';document.head.appendChild(st)});await W(100);await p.screenshot({path:`saida/sr-janela4-linha-${w}.png`});await ev(()=>document.getElementById('tmpdiv').remove());
+await ev(()=>document.querySelector('.qndlg [data-act=qnok]').click());await W(300);console.log('linha:',await ev(()=>document.querySelector('.srqcad').textContent.replace(/\s+/g,' ')));await p.screenshot({path:`saida/sr-aba4-${w}.png`});
+await ev(()=>document.querySelector('.srqcad [data-act=srqgo]').click());await W(400);console.log('abriu com',await ev(()=>ui.qz&&ui.qz.ids.length));
+await ev(()=>{const z=ui.qz;z.ids.forEach((id,n)=>z.res[id]={ok:n%3!==0});z.i=z.ids.length-1;z.done=true;srqFin();render()});await W(300);
+await ev(()=>{ui.qz=null;render()});await W(300);await ev(()=>{const e=document.querySelector('.srsc .srqcad');e&&e.scrollIntoView({block:'center'})});await W(200);await p.screenshot({path:`saida/sr-marcadas-${w}.png`});console.log('marcadas:',await ev(()=>Object.keys(S.srMk||{}).length));
+await ev(sid=>{ui.qz=null;S.srMk={};srTodo(sid).forEach(t=>t.its.forEach(z=>S.srMk[z.k]=true));ui.srreg=sid;tab='rev';render()},D.sid);await W(400);await p.screenshot({path:`saida/sr-registrar-${w}.png`});
+await x.submit('#modal form[data-f=srreg]');await W(300);
+await ev(c=>{ui.srreg=null;tab='qz';ui.qcad=c;render()},D.cid);await W(300);await ev(()=>{const e=document.querySelector('.qzrv');e&&e.scrollIntoView()});await W(200);await p.screenshot({path:`saida/sr-caderno-${w}.png`});
+console.log(JSON.stringify(await ev(c=>({rec:S.sessions.filter(x=>x.qtipo==='s').map(x=>x.ac+'/'+x.tq+' p'+x.qpart+' '+x.rid.slice(0,3)),pd:Object.keys(qPdOf(qcM(c),'s'))}),D.cid)));
+console.log(errs.length?'ERROS '+errs.join(' | '):'sem erros');await b.close();
