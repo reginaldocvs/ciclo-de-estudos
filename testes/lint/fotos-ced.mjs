@@ -1,0 +1,23 @@
+/* Fotos: Editar caderno com Questões (Acrescentar, Copiar JSON) e Editar a questão pela bandeira. Uso: node lint/fotos-ced.mjs [largura=390] */
+import {open,mk,W} from './lib.mjs';import fs from 'fs';
+const w=+(process.argv[2]||390);
+const S0=JSON.parse(fs.readFileSync('dados/exemplo.json','utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;S0.sessions=[];S0.progress={};delete S0.qc;delete S0.qnow;S0.qfim={rv:false,cad:false};
+const {b,p,errs}=await open({data:{'ciclo-estudos-v2':JSON.stringify(S0),'ciclo-welcome-skip':'1'},w,h:w<500?844:900});const x=mk(p);const ev=(f,...a)=>x.ev(f,...a);
+const J=JSON.stringify([...Array(3)].map((_,i)=>({numero:i+1,disciplina:'Português',topico:'Crase',tipo:'ME',texto_base:i===0?'Texto de apoio da questão.':null,comando:'Assinale a correta.',enunciado:'Sobre a crase, item '+(i+1)+'.',alternativas:{A:'Primeira',B:'Segunda',C:'Terceira',D:'Quarta'},gabarito:'B',comentario:{por_que_certa:'Porque sim.',onde_esta_o_erro:null,o_correto_e:null,alternativas_erradas:{A:'Não é.'}}})).concat([...Array(2)].map((_,i)=>({numero:i+4,disciplina:'Português',topico:'Regência',tipo:'CE',enunciado:'Regência, item '+(i+1)+'.',gabarito:'C',comentario:{por_que_certa:'Está certo.'}}))));
+const D=await ev(j=>{const s=current();S.sel.subj=s.id;S.sel.groups=[{id:'g1',nt:'Crase',rows:[{id:'r1',kind:'aula',name:'Aula de crase',link:''}]}];addSession(30);const k=S.sessions[S.sessions.length-1].ses,P=qPrev({txt:j}),id=uid();
+ qcL().push({id,subj:s.of||s.id,ses:k,nome:'Caderno de crase',n:P.qs.length,ce:2,me:3,d:today()});qSave(id,{qs:P.qs});tab='qz';ui.qcad=id;save();render();return {cid:id}},J);
+await W(300);await p.screenshot({path:`saida/ced-tela-${w}.png`});
+await ev(c=>document.querySelector('[data-act=qed][data-id="'+c+'"]')?.click(),D.cid);await W(350);await ev(()=>{const e=document.querySelector('#modal [data-act=qcopy]');e&&e.scrollIntoView({block:'center'})});await W(150);await p.screenshot({path:`saida/ced-editar-${w}.png`});
+await ev(()=>document.querySelector('#modal [data-act=qedmore]').click());await W(350);await p.screenshot({path:`saida/ced-acrescentar-${w}.png`});
+console.log('acrescentar:',await ev(()=>({back:!!document.querySelector('#modal [data-act=qimpback].cback'),tit:document.querySelector('#modal .chead h2').textContent})));
+await ev(()=>document.querySelector('#modal [data-act=qimpback]').click());await W(300);console.log('voltou:',await ev(()=>!!document.querySelector('#modal [data-f=qed]')));
+await ev(()=>document.querySelector('#modal [data-act=qcopy]').click());await W(500);await p.screenshot({path:`saida/ced-copiado-${w}.png`});
+console.log('copiado:',await ev(()=>(document.querySelector('#undo')||{}).textContent),await ev(c=>JSON.stringify(qExport(c)[0]).slice(0,300),D.cid));
+await ev(()=>{ui.qed=null;render()});await W(200);
+await ev(c=>{const o=qLoad(c);qzOpen({cad:c,ids:o.qs.map(q=>q.id),i:0,res:{},fix:false})},D.cid);await W(300);await ev(()=>qAns('A'));await W(300);
+await ev(()=>document.querySelector('[data-act=qfix]').click());await W(250);await ev(()=>{const e=document.querySelector('.qzfix');e&&e.scrollIntoView({block:'center'})});await W(150);await p.screenshot({path:`saida/ced-bandeira-${w}.png`});
+await ev(()=>document.querySelector('[data-act=qeqgo]').click());await W(350);await p.screenshot({path:`saida/ced-editarq-${w}.png`});
+await ev(()=>{const t=document.querySelector('#modal [name=qen]');t.value='Sobre a crase, item 1 (corrigido).'});await x.submit('#modal form[data-f=qeq]');await W(300);
+console.log('salvo:',await ev(c=>({en:qLoad(c).qs[0].en,tela:(document.querySelector('.qzen')||{}).textContent,dlg:!!document.querySelector('.qeqdlg'),qz:!!ui.qz}),D.cid));
+await ev(()=>{const z=ui.qz;z.i=3;render()});await W(200);await ev(()=>qAns('C'));await W(250);await ev(()=>document.querySelector('[data-act=qfix]').click());await W(200);await ev(()=>document.querySelector('[data-act=qeqgo]').click());await W(300);await p.screenshot({path:`saida/ced-editarq-ce-${w}.png`});
+console.log(errs.length?'ERROS '+errs.join(' | '):'sem erros');await b.close();

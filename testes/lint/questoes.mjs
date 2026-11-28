@@ -42,7 +42,7 @@ r=await ev(()=>({g:document.querySelectorAll('.qzcad .qzg').length,q:document.qu
 await ev(()=>{let b,n=0;while((b=document.querySelector('.qzcad [data-act=qgtog][aria-expanded=false]'))&&n++<20)b.click()});await W(100);
 ok(await ev(()=>/Sessão \d+/.test(document.querySelector('.qzcad').textContent)&&document.querySelectorAll('.qzcad .qzq').length===3&&!document.querySelector('[data-act=qwrong]')),'tela do caderno: 3 questões, ligação com a sessão, sem "Só as erradas" ainda');
 /* 3. acrescentar: repetidas ficam de fora */
-await x.act('qmore',cid);await paste(QJ);r=await pv();ok(r&&/0 questões lidas/.test(r.t)&&/3 repetidas/.test(r.t),'acrescentar o mesmo bloco: 3 repetidas, nada novo '+JSON.stringify(r));
+await x.act('qed',cid);await x.act('qedmore',cid);await paste(QJ);r=await pv();ok(r&&/0 questões lidas/.test(r.t)&&/3 repetidas/.test(r.t),'acrescentar o mesmo bloco: 3 repetidas, nada novo '+JSON.stringify(r));
 const one=JSON.stringify([{...QA[1],numero:4,enunciado:'Uma afirmação nova, só para acrescentar ao caderno.',gabarito:'C'}]);await paste(one);await pv();await ev(()=>document.querySelector('[data-f=qimp]').requestSubmit());await W(400);
 ok(await ev(id=>qcM(id).n===4&&qLoad(id).qs.length===4,cid),'acrescentar uma nova: o caderno passa a 4');
 /* 4. resolver */

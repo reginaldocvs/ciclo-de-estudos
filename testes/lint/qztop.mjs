@@ -29,7 +29,7 @@ const cid=await ev(()=>qcL().find(c=>c.subj==='qx').id);
 r=await ev(id=>{const m=qcM(id),o=qLoad(id),T=qTops(m);return qPartsOf(id).map(L=>T.map(t=>L.filter(k=>qTopOf(m,o.qs.find(q=>q.id===k),T)===t.t).length).join('+'))},cid);
 ok(r.join()==='10+10,10+10,10+10','divisão: cada parte com 10 de cada tópico '+JSON.stringify(r));
 /* acrescentar: assunto novo pergunta; o já conhecido não */
-await x.act('qmore',cid);await ev(j=>{const t=document.querySelector('[name=qj]');t.value=j;t.dispatchEvent(new Event('input',{bubbles:true}))},JSON.stringify([...mkQ('Concordância',3,60),...mkQ('Crase',3,63)]));await W(400);
+await x.act('qed',cid);await x.act('qedmore',cid);await ev(j=>{const t=document.querySelector('[name=qj]');t.value=j;t.dispatchEvent(new Event('input',{bubbles:true}))},JSON.stringify([...mkQ('Concordância',3,60),...mkQ('Crase',3,63)]));await W(400);
 r=await ev(()=>({h:document.querySelector('#qzbh .sfb').textContent,m:[...document.querySelectorAll('#qzmap .qzmr')].map(e=>e.querySelector('.snt').textContent+'→'+e.querySelector('.sfb').textContent)}));ok(r.h==='Vários tópicos'&&r.m.join('|')==='Concordância (3)→Concordância Verbal|Crase (3)→Classes Gramaticais','acrescentar: bloco misturado vira "Vários tópicos", o assunto já conhecido segue o caderno '+JSON.stringify(r));
 await x.pick('qtm-crase','tb');await ev(()=>document.querySelector('[data-f=qimp]').requestSubmit());await W(300);
 r=await ev(id=>{const m=qcM(id),o=qLoad(id),T=qTops(m);return T.map(t=>o.qs.filter(q=>qTopOf(m,q,T)===t.t).length)},cid);ok(r.join()==='30,36','Crase escolhida para Concordância Verbal: 30 e 36 '+JSON.stringify(r));

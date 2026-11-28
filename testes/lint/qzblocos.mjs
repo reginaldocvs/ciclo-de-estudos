@@ -49,7 +49,7 @@ await ev(()=>document.querySelector('[data-f=qimp]').requestSubmit());await W(30
 r=await ev(()=>[...document.querySelectorAll('.qzgh')].map(e=>e.querySelector('.snt').textContent+'|'+e.querySelector('.qzgn').textContent));
 ok(r.join(',')==='Teoria dos Direitos Fundamentais|3,Características dos Direitos Fundamentais|2','agrupa pela parte antes do " - " '+JSON.stringify(r));
 await ev(()=>document.querySelector('[data-act=qgtog]').click());await W(150);
-r=await ev(()=>[...document.querySelectorAll('.qzg .qzq .tpcl')].map(e=>e.textContent));ok(r.join(',')==='Superioridade Normativa,Superioridade Normativa,Titularidade','dentro do grupo, cada questão mostra só o sub-tópico '+JSON.stringify(r));
+r=await ev(()=>[...document.querySelectorAll('.qzg .qzq .tpcl')].map(e=>e.textContent));ok(r.length===3&&['Superioridade Normativa','Superioridade Normativa','Titularidade'].every((s,i)=>r[i].startsWith(s+' · ')&&r[i].length>s.length+5),'dentro do grupo, cada questão mostra o sub-tópico antes do começo do enunciado '+JSON.stringify(r));
 await p.screenshot({path:'saida/qzblocos-cabeca-'+w+'.png',fullPage:true});
 await ev(()=>document.querySelectorAll('.qzgh [data-act=qsubgo]')[0].click());await W(200);ok(await ev(()=>ui.qz&&ui.qz.ids.length===3),'▶ na cabeça: resolve as 3 do grupo');await p.keyboard.press('Escape');
 ok(!errs.length,'sem erros de script '+errs.slice(0,2).join(' | '));
