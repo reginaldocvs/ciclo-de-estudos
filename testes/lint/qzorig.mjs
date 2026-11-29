@@ -15,7 +15,7 @@ const D=await ev(j=>{const P=qParse(j),id=uid();qcL().push({id,subj:QAV,nome:'Mi
 ok(D.or==='ccxcxcxx--'&&D.qo==='ccxcxcxxxc','origem guardada; sem o campo, a com comentário do professor conta como extraída '+JSON.stringify(D));
 /* Copiar JSON */
 r=await ev(c=>{const L=qExport(c);return {k:Object.keys(L[0]).join(),o:L.map(q=>q.origem[0]).join('')}},D.id);var r;
-ok(/gabarito,origem,comentario$/.test(r.k)&&r.o==='ccececeeec','Copiar JSON: "origem" logo depois do gabarito, em todas '+JSON.stringify(r));
+ok(/gabarito,origem,comentario,id_app$/.test(r.k)&&r.o==='ccececeeec','Copiar JSON: "origem" logo depois do gabarito, em todas '+JSON.stringify(r));
 /* prioridade: escolher 4 (todas nunca feitas) → as 4 primeiras devem ser extraídas */
 r=await ev(c=>{const o=qLoad(c),ids=o.qs.map(q=>q.id),P=qnPick(c,ids,4),by=new Map(o.qs.map(q=>[q.id,q]));return P.map(id=>qOr(by.get(id))).join('')},D.id);
 ok(r==='xxxx','com menos (4 de 10, nenhuma feita): só extraídas '+r);

@@ -33,7 +33,7 @@ await ev(()=>{window.__cp=null;navigator.clipboard.writeText=t=>{window.__cp=t;r
 await ev(c=>{const o=qLoad(c);o.qs[1].gf='C';qSave(c,o)},D.cid);await x.act('qcopy',D.cid);await W(300);
 r=await ev(()=>{const t=window.__cp;if(!t)return null;const L=JSON.parse(t);return {n:L.length,num:L.map(q=>q.numero).join(),g1:L[1].gabarito,f:Object.keys(L[0]).join(),c:Object.keys(L[0].comentario).join(),toast:(document.querySelector('#undo')||{}).textContent,ans:/"r"|resposta/.test(t)}});
 ok(r&&r.n===7&&r.num==='1,2,3,4,5,6,7'&&r.g1==='C'&&!r.ans,'Copiar JSON: 7 questões numeradas de 1 a 7, gabarito com a correção, sem respostas '+JSON.stringify(r));
-ok(r&&r.f==='numero,disciplina,topico,tipo,texto_base,comando,enunciado,alternativas,gabarito,origem,comentario'&&/por_que_certa,onde_esta_o_erro,o_correto_e,alternativas_erradas/.test(r.c),'campos do guia '+JSON.stringify(r&&{f:r.f,c:r.c}));
+ok(r&&r.f==='numero,disciplina,topico,tipo,texto_base,comando,enunciado,alternativas,gabarito,origem,comentario,id_app'&&/por_que_certa,onde_esta_o_erro,o_correto_e,alternativas_erradas/.test(r.c),'campos do guia (e o id_app no fim, só do app) '+JSON.stringify(r&&{f:r.f,c:r.c}));
 ok(r&&/7 questões copiadas/.test(r.toast||''),'aviso "7 questões copiadas"');
 r=await ev(c=>{const P=qParse(window.__cp),o=qLoad(c);return {n:P.qs.length,bad:P.bad.length,same:P.qs.every((q,i)=>q.en===o.qs[i].en&&q.t===o.qs[i].t&&JSON.stringify(q.al)===JSON.stringify(o.qs[i].al))}},D.cid);
 ok(r.n===7&&!r.bad&&r.same,'o JSON copiado volta a ser lido igual '+JSON.stringify(r));
