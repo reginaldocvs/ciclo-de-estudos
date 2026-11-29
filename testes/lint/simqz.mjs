@@ -6,6 +6,9 @@
      resolve a parte pelo app (modo sorteado, às vezes sai no meio e volta: o "no fim" retoma), registra; confere a parte fixada, a linha no Desempenho,
      o resultado nos acertos e as erradas das partes anteriores voltando na seguinte;
    - a cada 3 dias: monta um simulado pela janela (quantidades sorteadas, às vezes com 1 minuto de prova) e faz; às vezes deixa o tempo acabar.
+   - excluir questão (desde 2026-11-29): a cada 4 dias, exclui uma questão pelo Editar questão num caderno (às vezes com "Excluir lá também", no avulso
+     colado duas vezes) e às vezes desfaz; a cada 5 dias, exclui uma do caderno ligado à revisão e desfaz (as partes voltam iguais). Confere respostas,
+     caderno de erros, simulados e as cópias.
    Confere todo dia: respostas guardadas (até 5 por questão, datas, certo/errado), o resultado de cada bateria no Desempenho (uma linha por bateria, sem duplicar),
    rascunhos do "no fim" só onde deve, o caderno de erros (marcador às vezes, entrada automática com 2 erros, saída com 2 acertos, regra rígida), respostas do simulado também na origem, Estatísticas sem contar duas vezes, tela de Questões sem rolagem para o lado e sem erros.
    Uso: node lint/simqz.mjs <dados.json> [dias=14] [largura=390] */
@@ -24,6 +27,8 @@ const C=await ev(([j0,j1,j2])=>{const L=qSubs().slice(0,3),out=[];[j0,j1,j2].for
 const avJ=mkJ('av',6,i=>i===5?'Matéria Fora do Plano':C.names[i%C.names.length].toUpperCase());
 const AV=await ev(j=>{const id=uid(),P=qPrev({txt:j});qcL().push({id,subj:QAV,nome:'Avulso sim',n:P.qs.length,ce:0,me:0,d:today()});qSave(id,{qs:P.qs});save();return id},avJ);
 const cads=[...C.cads,AV];
+/* o mesmo JSON do avulso colado de novo (para o "Excluir lá também") */
+const AV2=await ev(j=>{const id=uid(),P=qPrev({txt:j});qcL().push({id,subj:QAV,nome:'Avulso repetido',n:P.qs.length,ce:0,me:0,d:today()});qSave(id,{qs:P.qs});save();return id},avJ);
 /* revisão por questões: liga, registra a 1ª sessão da disciplina do caderno 1 e liga o caderno a ela */
 const RQS=await ev(c=>{S.rq={on:true,iv:[1,4,8],b:{},hold:[]};const m=qcM(c),s=S.subjects.find(x=>x.id===m.subj);s.topics=s.topics||[];if(!s.topics.length)s.topics.push({id:'tsq',name:'Tópico da simulação',done:false,links:[]});
  const st=()=>{const t=s.topics[0];S.sel.subj=s.id;S.sel.groups=[{id:uid(),nt:t.name,tid:t.id,rows:[{id:uid(),kind:'aula',name:'Aula '+(S.sessions.length+1),link:''}]}];addSession(30)};st();window.__rqst=st;
@@ -136,6 +141,31 @@ async function check(day){const R=await ev(()=>{const out=[],td=today();qcL().fo
  for(const c of await ev(()=>qcL().map(c=>c.id))){await ev(c=>{ui.qcad=c;render()},c);await W(80);const v=await ev(c=>({h:document.documentElement.scrollWidth<=innerWidth,rows:document.querySelectorAll('.qzhr').length,more:!!document.querySelector('.qzhs [data-act]')}),c);if(!v.h)ok(false,`dia ${day}: caderno com rolagem para o lado`);if(v.rows>6&&!v.more)ok(false,`dia ${day}: Desempenho com ${v.rows} linhas sem "Mostrar mais"`)}
  await ev(()=>{tab='st';render()});await W(200);ok(await ev(()=>document.documentElement.scrollWidth<=innerWidth),`dia ${day}: Estatísticas sem rolagem para o lado`);
  if(errs.length){ok(false,`dia ${day}: erros de script `+errs.slice(0,2).join(' | '));errs.length=0}}
+/* ---------- excluir questão (desde 2026-11-29) ---------- */
+const DLV={del:0,tw:0,undo:0,rq:0};
+async function delOne(cad,{tw,undo,tag}){const qn=await ev(c=>(qLoad(c)||{qs:[]}).qs.length,cad);if(qn<3)return;
+ const i=ri(0,qn-1);await ev(([c,i])=>{ui.qed=null;ui.qdx=null;tab='qz';ui.qcad=c;const o=qLoad(c);qzOpen({cad:c,ids:o.qs.map(q=>q.id),i,res:{},fix:false,fim:false});ui.qz.fim=false;render()},[cad,i]);await W(150);
+ await ev(()=>{const z=ui.qz,o=qLoad(z.cad),q=o.qs.find(x=>x.id===z.ids[z.i]);qAns(q.t==='CE'?'C':Object.keys(q.al)[0])});await W(120);
+ await click('[data-act=qfix]',120);if(!await click('[data-act=qeqgo]',200)){ok(false,`${tag}: sem Editar a questão`);await ev(()=>{ui.qz=null;render()});return}
+ const B=await ev(c=>{const z=ui.qz,o=qLoad(c),q=o.qs.find(x=>x.id===z.ids[z.i]),T=qTwins(c,[q]);return {qid:q.id,n:o.qs.length,tw:T.map(t=>({c:t.c.id,n:qLoad(t.c.id).qs.length,k:t.ids.length})),tws:JSON.stringify(T.map(t=>t.ids)),sims:qcL().filter(m=>m.sim).map(m=>({id:m.id,k:qLoad(m.id).qs.filter(x=>x.src&&x.src[0]===c&&x.src[1]===q.id).length})),a:((S.qa||{})[c]||{})[q.id]?1:0}},cad);
+ const box=tw&&B.tw.length&&await ev(()=>{const e=document.querySelector('[data-qtw]');if(!e)return false;e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));return true});
+ if(tw&&B.tw.length&&!box)ok(false,`${tag}: sem a caixa "Excluir lá também" com a questão em ${B.tw.length} caderno(s)`);
+ if(!await click('[data-act=qqdel]',300)){ok(false,`${tag}: sem Excluir questão`);await ev(()=>{ui.qeq=null;ui.qz=null;render()});return}
+ const A=await ev(([c,B,box])=>{const o=qLoad(c),bad=[];if(o.qs.length!==B.n-1)bad.push('o caderno não perdeu 1');if(o.qs.some(x=>x.id===B.qid))bad.push('a questão continua');if(((S.qa||{})[c]||{})[B.qid])bad.push('a resposta continua');
+  const E=qErr();if(E.q[c+'|'+B.qid])bad.push('marca no caderno de erros');const em=qErrM();if(em&&(qLoad(em.id)||{qs:[]}).qs.some(x=>x.src&&x.src[0]===c&&x.src[1]===B.qid))bad.push('continua no caderno de erros');
+  qcL().filter(m=>m.sim).forEach(m=>{if(qLoad(m.id).qs.some(x=>x.src&&x.src[0]===c&&x.src[1]===B.qid))bad.push('continua no simulado')});
+  B.tw.forEach(t=>{const n=(qLoad(t.c)||{qs:[]}).qs.length;if(box&&n!==t.n-t.k&&qcM(t.c))bad.push('a cópia continua');if(!box&&n!==t.n)bad.push('a cópia saiu sem a caixa')});
+  if(ui.qz&&ui.qz.ids.includes(B.qid))bad.push('continua na bateria');return bad},[cad,B,!!box]);
+ ok(!A.length,`${tag}: excluir questão${box?' (e lá também)':''} `+A.join(' | '));DLV.del++;if(box)DLV.tw++;
+ if(undo){await ev(()=>doUndo());await W(250);
+  const U=await ev(([c,B])=>{const o=qLoad(c),bad=[];if(!o||o.qs.length!==B.n)bad.push('o caderno não voltou');if(!o||!o.qs.some(x=>x.id===B.qid))bad.push('a questão não voltou');if(B.a&&!((S.qa||{})[c]||{})[B.qid])bad.push('a resposta não voltou');
+   B.tw.forEach(t=>{if((qLoad(t.c)||{qs:[]}).qs.length!==t.n)bad.push('a cópia não voltou')});B.sims.forEach(sm=>{if(sm.k&&qcM(sm.id)&&qLoad(sm.id).qs.filter(x=>x.src&&x.src[1]===B.qid).length!==sm.k)bad.push('o simulado não voltou')});return bad},[cad,B]);
+  ok(!U.length,`${tag}: Desfazer volta tudo `+U.join(' | '));DLV.undo++}
+ await ev(()=>{ui.qeq=null;ui.qz=null;tab='qz';ui.qcad=null;render()});await W(150)}
+async function delDay(day){const tw=day===4||rnd()<0.5,c=tw?pick([AV,AV2]):pick([C.cads[1],C.cads[2],AV,AV2]);await delOne(c,{tw,undo:rnd()<0.5,tag:`dia ${day}`})} /* no dia 4, sempre no avulso colado duas vezes, com a caixa */
+/* caderno ligado à revisão: exclui e desfaz; as partes voltam iguais */
+async function delRq(day){const pd0=await ev(c=>JSON.stringify(qcM(c).pd||{}),RQS.cad);await delOne(RQS.cad,{tw:false,undo:true,tag:`dia ${day} (caderno da revisão)`});
+ const pd1=await ev(c=>JSON.stringify(qcM(c).pd||{}),RQS.cad);ok(pd0===pd1,`dia ${day}: Desfazer volta as partes da revisão iguais`);DLV.rq++}
 /* ---------- os dias ---------- */
 let pend=null;
 for(let day=1;day<=ND_;day++){
@@ -146,9 +176,11 @@ for(let day=1;day<=ND_;day++){
  await rqDay(day);
  if(day%3===0)await simulado(day);
  await errDay(day);
+ if(day%4===0)await delDay(day);
+ if(day%5===0)await delRq(day);
  await check(day);
  console.log(`dia ${day}: ok ${nok}, falhas ${bad}`);
  await adv(86400000);await ev(()=>render());await W(200)}
 const fin=await ev(()=>({cad:qcL().length,sim:qcL().filter(c=>c.sim).length,resp:Object.values(S.qa||{}).reduce((a,o)=>a+Object.values(o).reduce((b,L)=>b+L.length,0),0),linhas:Object.values(S.qh||{}).reduce((a,L)=>a+L.length,0)}));
-console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
+console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));console.log('excluir questão visto: '+JSON.stringify(DLV));if(ND_>=10&&(!DLV.del||!DLV.tw||!DLV.undo||!DLV.rq)){bad++;console.log('FALHA a simulação não passou por excluir, desfazer e o caderno da revisão '+JSON.stringify(DLV))}if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
 await p.screenshot({path:'saida/simqz-'+w+'.png',fullPage:true});await b.close();process.exit(bad?1:0);
