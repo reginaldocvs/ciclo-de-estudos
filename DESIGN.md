@@ -288,6 +288,7 @@ Cantos pequenos e sóbrios, em três degraus por tamanho de peça: 4px nas peça
 - **Tonal:** lavado tonal com texto escuro, versão pequena de 32px (ex.: "Editar ciclo").
 - **Link de texto:** ciano, 600, sem fundo; no hover ganha sublinhado (deslocamento 3px), nunca pílula. No painel, os links da revisão vão em tinta, e "atrasada" em vermelho.
 - **Ícone:** botão redondo, cor apagada.
+- **Ação que apaga (rara):** link vermelho no pé da janela, depois dos botões, separado por uma linha fina, com uma frase cinza dizendo o que sai (ex.: Excluir questão). Quando apaga mais do que parece (a última questão leva o caderno; todas marcadas), o botão vira tonal vermelho e a confirmação aparece ali mesmo, sem outra janela. Sempre com Desfazer no aviso. Opção de alcance ("Excluir lá também") é caixa de marcar, desmarcada.
 
 ### Janela de ajuda (ⓘ)
 - **Largura:** até 640px no computador (texto em até 72ch); no celular, painel que sobe de baixo.
