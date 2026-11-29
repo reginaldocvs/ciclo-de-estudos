@@ -17,7 +17,7 @@ await W(300);
 ok(await ev(()=>!document.querySelector('[data-act=qmore]')),'a tela do caderno não tem mais o botão Acrescentar');
 await x.act('qed',D.cid);await W(300);
 let r=await ev(()=>{const d=document.querySelector('#modal [data-f=qed]');return d?{t:d.textContent.replace(/\s+/g,' '),more:!!d.querySelector('[data-act=qedmore]'),cp:!!d.querySelector('[data-act=qcopy]')}:null});
-ok(r&&/Questões\s*5 questões\s*·?\s*Certo\/Errado e múltipla escolha/.test(r.t)&&r.more&&r.cp,'Editar caderno: "Questões · 5 questões · Certo/Errado e múltipla escolha" com Acrescentar e Copiar JSON '+JSON.stringify(r&&r.t.slice(0,240)));
+ok(r&&/Questões\s*5 questões\s*·?\s*2 CE, 3 ME/.test(r.t)&&r.more&&r.cp,'Editar caderno: "Questões · 5 questões · 2 CE, 3 ME" com Acrescentar e Copiar JSON '+JSON.stringify(r&&r.t.slice(0,240)));
 /* Acrescentar: troca de janela com ← ; Cancelar volta; o nome digitado não se perde */
 await ev(()=>{const e=document.querySelector('#modal [name=qen]');e.value='Crase (editado)'});await x.act('qedmore',D.cid);await W(300);
 r=await ev(()=>({t:(document.querySelector('#modal .chead h2')||{}).textContent,back:!!document.querySelector('#modal .chead [data-act=qimpback].cback'),qed:!!document.querySelector('#modal [data-f=qed]'),cancel:(document.querySelector('#modal [data-f=qimp] .rvcfa .btn.g')||{getAttribute:()=>null}).getAttribute('data-act')}));
@@ -33,7 +33,7 @@ await ev(()=>{window.__cp=null;navigator.clipboard.writeText=t=>{window.__cp=t;r
 await ev(c=>{const o=qLoad(c);o.qs[1].gf='C';qSave(c,o)},D.cid);await x.act('qcopy',D.cid);await W(300);
 r=await ev(()=>{const t=window.__cp;if(!t)return null;const L=JSON.parse(t);return {n:L.length,num:L.map(q=>q.numero).join(),g1:L[1].gabarito,f:Object.keys(L[0]).join(),c:Object.keys(L[0].comentario).join(),toast:(document.querySelector('#undo')||{}).textContent,ans:/"r"|resposta/.test(t)}});
 ok(r&&r.n===7&&r.num==='1,2,3,4,5,6,7'&&r.g1==='C'&&!r.ans,'Copiar JSON: 7 questões numeradas de 1 a 7, gabarito com a correção, sem respostas '+JSON.stringify(r));
-ok(r&&r.f==='numero,disciplina,topico,tipo,texto_base,comando,enunciado,alternativas,gabarito,comentario'&&/por_que_certa,onde_esta_o_erro,o_correto_e,alternativas_erradas/.test(r.c),'campos do guia '+JSON.stringify(r&&{f:r.f,c:r.c}));
+ok(r&&r.f==='numero,disciplina,topico,tipo,texto_base,comando,enunciado,alternativas,gabarito,origem,comentario'&&/por_que_certa,onde_esta_o_erro,o_correto_e,alternativas_erradas/.test(r.c),'campos do guia '+JSON.stringify(r&&{f:r.f,c:r.c}));
 ok(r&&/7 questões copiadas/.test(r.toast||''),'aviso "7 questões copiadas"');
 r=await ev(c=>{const P=qParse(window.__cp),o=qLoad(c);return {n:P.qs.length,bad:P.bad.length,same:P.qs.every((q,i)=>q.en===o.qs[i].en&&q.t===o.qs[i].t&&JSON.stringify(q.al)===JSON.stringify(o.qs[i].al))}},D.cid);
 ok(r.n===7&&!r.bad&&r.same,'o JSON copiado volta a ser lido igual '+JSON.stringify(r));
