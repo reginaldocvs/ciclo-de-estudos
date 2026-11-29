@@ -11,9 +11,11 @@ s "simreal SRV grupos" SRV=1 node lint/simreal.mjs $D $O/srv grupos
 [ -z "$SEMPLANOS" ] && s "simreal PLANOS=2" PLANOS=2 CYN=2 node lint/simreal.mjs $D $O/p2 ciclos
 s "simqz (Questões)" node lint/simqz.mjs $D 14 390
 B=$(ls -t ../backups/ciclo-de-estudos-backup-*.json 2>/dev/null | head -1)
-if [ -n "$B" ]; then cp "$B" $O/real.json;mkdir -p $O/rc $O/rg;echo "== com os dados reais ($B)"
+if [ -n "$B" ]; then cp "$B" $O/real.json;mkdir -p $O/rc $O/rg $O/rqr $O/srvr;echo "== com os dados reais ($B)"
  s "simreal ciclos (reais)" node lint/simreal.mjs $O/real.json $O/rc ciclos
  s "simreal grupos (reais)" node lint/simreal.mjs $O/real.json $O/rg grupos
+ s "simreal RQ ciclos (reais)" RQ=1 node lint/simreal.mjs $O/real.json $O/rqr ciclos
+ s "simreal SRV ciclos (reais)" SRV=1 node lint/simreal.mjs $O/real.json $O/srvr ciclos
  s "simqz (reais)" node lint/simqz.mjs $O/real.json 14 390
 fi
 s "simfoco ciclos" X=1 node lint/simfoco.mjs $D $O/fc ciclos
