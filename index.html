@@ -2863,6 +2863,11 @@ const qKey=q=>qNorm(q.en)+(q.t==='ME'&&q.al?'|'+Object.keys(q.al).sort().map(k=>
 const qClean=v=>typeof v==='string'?v.trim():v;
 /* origem da questão (formato 1.2.3): 'x' extraída de um arquivo, 'c' criada pela IA; sem o campo, a que tem comentário do professor conta como extraída */
 const qOr=q=>q.or||(q.c&&q.c.ca?'x':'c'),qOrK=q=>qOr(q)==='x'?0:1; /* formato 1.2.1: o texto entra como veio (qualquer número é conteúdo) */
+/* o Gemini às vezes repete o mesmo trecho em duas chaves: comando igual ao enunciado, ou o texto base terminando com o comando (ou com o enunciado).
+   Na importação, o repetido sai: comando igual ao enunciado fica vazio; o fim repetido sai do texto base (que, se ficar vazio, vira null). */
+const qWs=t=>String(t||'').replace(/\s+/g,' ').trim();
+function qCutEnd(a,b){const A=qWs(a),B=qWs(b);if(!A||!B||A===B||!A.endsWith(' '+B))return null;let n=B.split(' ').length;const T=String(a).trimEnd().split(/(\s+)/);while(n>0&&T.length){const x=T.pop();if(x.trim())n--}return T.join('').trim()}
+function qDedup(tb,cm,en){if(cm&&qWs(cm)===qWs(en))cm='';if(tb){if(qWs(tb)===qWs(en)||(cm&&qWs(tb)===qWs(cm)))tb=null;else{const c1=cm?qCutEnd(tb,cm):null;if(c1!=null)tb=c1;else{const c2=qCutEnd(tb,en);if(c2!=null)tb=c2}}}return {tb:tb||null,cm:cm||''}}
 function qParse(txt){const raw=String(txt||'').trim();if(!raw)return {err:'Cole aqui o bloco JSON do Gemini.'};
  const t=raw.replace(/```(?:json)?/gi,''),a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<a)return {err:'Não achei uma lista de questões: o bloco começa com [ e termina com ].'};
  const src=t.slice(a,b+1).replace(/\]\s*,?\s*\[/g,','); /* dois blocos colados juntos ("Mais 5") viram uma lista só */
@@ -2877,7 +2882,8 @@ function qParse(txt){const raw=String(txt||'').trim();if(!raw)return {err:'Cole 
   else if(tp==='ME'){if(!al||Object.keys(al).length<2){bad.push(`questão ${no}: múltipla escolha sem alternativas`);return}g=g.replace(/^LETRA\s*/,'').slice(0,1);if(!pend&&!(g in al)){bad.push(`questão ${no}: o gabarito ${g||'(vazio)'} não está nas alternativas`);return}}
   else{bad.push(`questão ${no}: tipo “${o.tipo}” (use CE ou ME)`);return}
   const c=o.comentario&&typeof o.comentario==='object'?o.comentario:{},ae=c.alternativas_erradas&&typeof c.alternativas_erradas==='object'?Object.fromEntries(Object.entries(c.alternativas_erradas).map(([k,v])=>[String(k).toUpperCase(),qClean(v)])):null;
-  qs.push({id:uid(),n:o.numero!=null?o.numero:i+1,dis:qClean(o.disciplina)||'',tp:qClean(o.topico)||'',t:tp,tb:qClean(o.texto_base)||null,cm:qClean(o.comando)||'',en,al:tp==='ME'?Object.fromEntries(Object.entries(al).map(([k,v])=>[String(k).toUpperCase(),qClean(v)])):null,g:pend?null:g,...(o.nivel&&String(o.nivel).trim()?{nv:String(o.nivel).trim().toLowerCase()}:{}),...(/^extra/i.test(String(o.origem||''))?{or:'x'}:/^cria/i.test(String(o.origem||''))?{or:'c'}:{}),
+  const DD=qDedup(qClean(o.texto_base)||null,qClean(o.comando)||'',en);
+  qs.push({id:uid(),n:o.numero!=null?o.numero:i+1,dis:qClean(o.disciplina)||'',tp:qClean(o.topico)||'',t:tp,tb:DD.tb,cm:DD.cm,en,al:tp==='ME'?Object.fromEntries(Object.entries(al).map(([k,v])=>[String(k).toUpperCase(),qClean(v)])):null,g:pend?null:g,...(o.nivel&&String(o.nivel).trim()?{nv:String(o.nivel).trim().toLowerCase()}:{}),...(/^extra/i.test(String(o.origem||''))?{or:'x'}:/^cria/i.test(String(o.origem||''))?{or:'c'}:{}),
    c:{pq:qClean(c.por_que_certa)||null,oe:qClean(c.onde_esta_o_erro)||null,oc:qClean(c.o_correto_e)||null,ae,...(typeof c.comentario_do_arquivo==='string'&&c.comentario_do_arquivo.trim()?{ca:c.comentario_do_arquivo.trim()}:{})}})});
  return {qs,bad}}
 /* prévia: lidas, repetidas (no caderno ou no próprio bloco) e com problema */
