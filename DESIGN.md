@@ -289,6 +289,13 @@ Cantos pequenos e sóbrios, em três degraus por tamanho de peça: 4px nas peça
 - **Link de texto:** ciano, 600, sem fundo; no hover ganha sublinhado (deslocamento 3px), nunca pílula. No painel, os links da revisão vão em tinta, e "atrasada" em vermelho.
 - **Ícone:** botão redondo, cor apagada.
 
+### Janela de ajuda (ⓘ)
+- **Largura:** até 640px no computador (texto em até 72ch); no celular, painel que sobe de baixo.
+- **Abertura:** a primeira frase em 1.0625rem, tinta.
+- **Títulos de seção:** 700, 1rem, tinta, em caixa normal; 20px acima e 6px abaixo. Ordem: Como funciona → seções próprias → Bom saber.
+- **Corpo e listas:** 15px, 1.5; marcador da lista em cor apagada; nota final (ex.: "vão para a sua conta e para o backup") em cor apagada.
+- **Negrito:** só para nomes de botão e de tela, como aparecem no app.
+
 ### Chips
 - **Etiquetas e placar de acertos:** 0.75rem, cantos de 4px; etiqueta sobre o trilho, placar em verde a 12%.
 - **Aba segmentada:** 40px, trilho com texto apagado; ativa em ciano com texto branco; 8px.
