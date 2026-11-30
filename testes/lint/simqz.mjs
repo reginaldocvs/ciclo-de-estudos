@@ -167,6 +167,26 @@ async function delDay(day){const tw=day===4||rnd()<0.5,c=tw?pick([AV,AV2]):pick(
 async function delRq(day){const pd0=await ev(c=>JSON.stringify(qcM(c).pd||{}),RQS.cad);await delOne(RQS.cad,{tw:false,undo:true,tag:`dia ${day} (caderno da revisão)`});
  const pd1=await ev(c=>JSON.stringify(qcM(c).pd||{}),RQS.cad);ok(pd0===pd1,`dia ${day}: Desfazer volta as partes da revisão iguais`);DLV.rq++}
 /* ---------- os dias ---------- */
+/* Corrigir também em… e gabarito nas cópias: a cada 6 dias (dia 3 com a caixa marcada, dia 9 desmarcada, …), uma questão do avulso colado duas vezes */
+const EDV={ed:0,un:0,gb:0};
+async function edDay(day){const cad=pick([AV,AV2]);
+ const i=await ev(c=>{const o=qLoad(c);if(!o)return -1;const L=o.qs.map((q,i)=>qEqTw(c,q).length?i:-1).filter(i=>i>=0);return L.length?L[Math.floor(Math.random()*L.length)]:-1},cad);if(i<0)return;
+ const open=async()=>{await ev(([c,i])=>{ui.qed=null;ui.qdx=null;ui.qeq=null;tab='qz';ui.qcad=c;const o=qLoad(c);qzOpen({cad:c,ids:o.qs.map(q=>q.id),i,res:{},fix:false,fim:false});ui.qz.fim=false;render()},[cad,i]);await W(150);
+  await ev(()=>{const z=ui.qz,o=qLoad(z.cad),q=o.qs.find(x=>x.id===z.ids[z.i]);qAns(q.t==='CE'?'C':Object.keys(q.al)[0])});await W(120);await click('[data-act=qfix]',120)};
+ await open();if(!await click('[data-act=qeqgo]',200)){ok(false,`dia ${day}: sem Editar a questão`);return}
+ const un=day%12===9,B=await ev(c=>{const z=ui.qz,o=qLoad(c),q=o.qs.find(x=>x.id===z.ids[z.i]),T=qEqTw(c,q);return {qid:q.id,en:q.en,T:T.map(t=>({c:t.c.id,ids:t.ids,en:t.ids.map(id=>qLoad(t.c.id).qs.find(x=>x.id===id).en)}))}},cad);
+ const box=await ev(u=>{const e=document.querySelector('#modal [data-qtwe]');if(!e)return null;const on=e.checked;if(u)e.click();return on},un);
+ if(box!==true){ok(false,`dia ${day}: sem "Corrigir também em…" marcado com a questão em ${B.T.length} caderno(s)`);await ev(()=>{ui.qeq=null;ui.qz=null;render()});return}
+ const nt=B.en+' (corrigida no dia '+day+')';await ev(t=>{const f=document.querySelector('form[data-f=qeq]');f.querySelector('[name=qen]').value=t;f.requestSubmit()},nt);await W(200);
+ const A=await ev(([c,B,nt,un])=>{const bad=[],q=qLoad(c).qs.find(x=>x.id===B.qid);if(!q||q.en!==nt)bad.push('não salvou aqui');
+  B.T.forEach(t=>t.ids.forEach((id,k)=>{const x=(qLoad(t.c)||{qs:[]}).qs.find(y=>y.id===id);if(!x)return;if(!un&&x.en!==nt)bad.push('a cópia não foi corrigida');if(un&&x.en!==t.en[k])bad.push('a cópia mudou com a caixa desmarcada')}));
+  if(q&&qEqTw(c,q).length!==B.T.length)bad.push('a ligação se perdeu');return bad},[cad,B,nt,un]);
+ ok(!A.length,`dia ${day}: editar questão${un?' (só aqui)':' (corrigir também lá)'} `+A.join(' | '));EDV.ed++;if(un)EDV.un++;
+ /* gabarito pela bandeira: vale nas cópias */
+ await open();const k=await ev(()=>{const z=ui.qz,q=qLoad(z.cad).qs.find(x=>x.id===z.ids[z.i]),g=qGab(q);return q.t==='CE'?(g==='C'?'E':'C'):Object.keys(q.al).find(x=>x!==g)});
+ if(!await click(`[data-act=qfixset][data-id="${k}"]`,200)){ok(false,`dia ${day}: sem o botão do gabarito ${k}`);return}
+ const G=await ev(([c,B,k])=>{const bad=[],q=qLoad(c).qs.find(x=>x.id===B.qid);if(qGab(q)!==k)bad.push('não corrigiu aqui');B.T.forEach(t=>t.ids.forEach(id=>{const x=(qLoad(t.c)||{qs:[]}).qs.find(y=>y.id===id);if(x&&(x.al?k in x.al:true)&&qGab(x)!==k)bad.push('a cópia ficou com o gabarito antigo')}));ui.qz=null;render();return bad},[cad,B,k]);
+ ok(!G.length,`dia ${day}: gabarito corrigido aqui e nas cópias `+G.join(' | '));EDV.gb++}
 let pend=null;
 for(let day=1;day<=ND_;day++){
  if(pend){const cont=rnd()<0.6,r=await battery(pend,{fim:true,cont});if(cont)ok(r.done&&r.dr===1,`dia ${day}: Continuar a bateria "no fim" e entregar registra uma linha `+JSON.stringify(r));else ok(await ev(c=>!(S.qzp||{})[c+'|cad'],pend),`dia ${day}: começar outra bateria descarta a não entregue`);pend=null}
@@ -178,9 +198,10 @@ for(let day=1;day<=ND_;day++){
  await errDay(day);
  if(day%4===0)await delDay(day);
  if(day%5===0)await delRq(day);
+ if(day%6===3)await edDay(day);
  await check(day);
  console.log(`dia ${day}: ok ${nok}, falhas ${bad}`);
  await adv(86400000);await ev(()=>render());await W(200)}
 const fin=await ev(()=>({cad:qcL().length,sim:qcL().filter(c=>c.sim).length,resp:Object.values(S.qa||{}).reduce((a,o)=>a+Object.values(o).reduce((b,L)=>b+L.length,0),0),linhas:Object.values(S.qh||{}).reduce((a,L)=>a+L.length,0)}));
-console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));console.log('excluir questão visto: '+JSON.stringify(DLV));if(ND_>=10&&(!DLV.del||!DLV.tw||!DLV.undo||!DLV.rq)){bad++;console.log('FALHA a simulação não passou por excluir, desfazer e o caderno da revisão '+JSON.stringify(DLV))}if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
+console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));console.log('excluir questão visto: '+JSON.stringify(DLV));console.log('corrigir nas cópias visto: '+JSON.stringify(EDV));if(ND_>=10&&(!EDV.ed||!EDV.un||!EDV.gb)){bad++;console.log('FALHA a simulação não passou por corrigir nas cópias '+JSON.stringify(EDV))}if(ND_>=10&&(!DLV.del||!DLV.tw||!DLV.undo||!DLV.rq)){bad++;console.log('FALHA a simulação não passou por excluir, desfazer e o caderno da revisão '+JSON.stringify(DLV))}if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
 await p.screenshot({path:'saida/simqz-'+w+'.png',fullPage:true});await b.close();process.exit(bad?1:0);
