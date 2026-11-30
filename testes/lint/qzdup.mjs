@@ -20,6 +20,12 @@ ok(r[1].cm===''&&r[1].en.startsWith('O advogado')&&r[1].tb.startsWith('Maria'),'
 ok(r[2].tb==='Pedro entendia que estava protegido.'&&r[2].cm==='','texto base que termina com o enunciado: o fim repetido sai '+JSON.stringify(r[2]));
 ok(r[3].tb===null&&r[3].cm==='Julgue o item.','texto base igual ao enunciado: vira null '+JSON.stringify(r[3]));
 ok(r[4].tb==='Primeiro parágrafo.\nSegundo parágrafo.'&&r[4].cm==='Julgue o item a seguir.','sem repetição: nada muda, e a quebra de linha fica '+JSON.stringify(r[4]));
+/* aspa curva no começo de um texto (o Gemini às vezes erra): o app conserta e lê; JSON válido não muda */
+const BQ='[\n {\n  "numero": 1,\n  "tipo": "CE",\n  "enunciado": "Afirmação um.",\n  "gabarito": "E",\n  "comentario": {\n   "onde_esta_o_erro": \u201cum trecho\u201d, por restrição.",\n   "o_correto_e": \u201ctexto todo curvo\u201d\n  }\n },\n {\n  "numero": 2,\n  "tipo": "CE",\n  "enunciado": "Diz: \u201cassim\u201d.",\n  "gabarito": "C"\n }\n]';
+let q=await ev(j=>{const P=qParse(j);return P.err?{err:P.err}:{n:P.qs.length,oe:P.qs[0].c.oe,oc:P.qs[0].c.oc,en2:P.qs[1].en}},BQ);
+ok(q.n===2&&q.oe==='\u201cum trecho\u201d, por restrição.'&&q.oc==='\u201ctexto todo curvo\u201d'&&q.en2==='Diz: \u201cassim\u201d.','aspa curva no começo do texto (e o texto todo entre curvas): o app conserta e lê '+JSON.stringify(q));
+q=await ev(j=>qParse(j).err||'',BQ.replace('"gabarito": "C"','"gabarito": "C",,'));
+ok(/JSON está quebrado/.test(q),'outro defeito continua com a mensagem de JSON quebrado '+JSON.stringify(q));
 /* na tela: a frase aparece uma vez só */
 await ev(j=>{const s=current(),P=qPrev({txt:j}),id=uid();qcL().push({id,subj:QAV,nome:'Repetidos',n:P.qs.length,ce:3,me:2,d:today()});qSave(id,{qs:P.qs});tab='qz';ui.qcad=id;qzOpen({cad:id,ids:P.qs.map(q=>q.id),i:1,res:{},fix:false});save();render()},JSON.stringify(J));await W(400);
 const t=await ev(()=>(document.querySelector('.qzd')||document.body).innerText);
