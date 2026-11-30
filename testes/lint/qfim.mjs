@@ -4,7 +4,7 @@
    - sair no meio guarda as respostas: no caderno, "Continuar" ou "Descartar" (com Desfazer);
    - Entregar pede confirmação (avisa as sem resposta) e mostra o resultado; depois, cada questão com gabarito;
    - teclado: a letra marca, Enter avança.
-   Uso: node lint/qfim.mjs <dados.json> [largura=390] */
+   Uso: node lint/qfim.mjs <dados.json> [largura=390]    (desde 2026-11-30, o embaralhar das questões fica desligado aqui: este teste confere a ordem do caderno) */
 import {open,mk,W} from './lib.mjs';import fs from 'fs';
 const [F,WD]=process.argv.slice(2);const w=+(WD||390);let bad=0;const ok=(c,m)=>{console.log((c?'OK    ':'FALHA ')+m);if(!c)bad++};
 const S0=JSON.parse(fs.readFileSync(F,'utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;S0.paused={};delete S0.rv;delete S0.qc;delete S0.qa;delete S0.qzp;delete S0.qfim;
@@ -12,7 +12,7 @@ const {b,p,errs}=await open({data:{'ciclo-estudos-v2':JSON.stringify(S0),'ciclo-
 const J=JSON.stringify([1,2,3,4].map(i=>({numero:i,disciplina:'X',topico:'Tópico '+i,tipo:'CE',enunciado:'Item '+i+' do teste.',gabarito:i===4?null:(i%2?'C':'E'),comentario:{por_que_certa:'Porque sim.',onde_esta_o_erro:null,o_correto_e:null,alternativas_erradas:null}})));
 const cad=await ev(j=>{const s=actives()[0],id=uid(),P=qPrev({txt:j});qcL().push({id,subj:s.of||s.id,nome:'Caderno fim',n:P.qs.length,ce:4,me:0,d:today()});qSave(id,{qs:P.qs});tab='qz';ui.qcad=id;save();render();return id},J);await W(300);
 const scr=()=>ev(()=>{const d=document.querySelector('.qzd');if(!d)return null;return {gm:[...d.querySelectorAll('.qzgm .seg')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')),fb:!!d.querySelector('.qzfb'),pk:[...d.querySelectorAll('.qzo.pk')].map(b=>b.dataset.id),pr:[...d.querySelectorAll('.qzo[aria-pressed=true]')].map(b=>b.dataset.id),an:d.querySelectorAll('.qzps.an').length,ent:!!d.querySelector('.qzentb'),nf:(d.querySelector('.qznav .qznf')||{}).textContent||'',q:(d.querySelector('.qzn b')||{}).textContent||'',res:!!d.querySelector('.qzres')}});
-await x.act('qall',cad);await W(300);
+await ev(()=>{qcL().forEach(m=>m.qsh=false)});await x.act('qall',cad);await W(300);
 await p.screenshot({path:`saida/qfim-inicio-${w}.png`});let r=await scr();ok(r&&r.gm.join()==='A cada questão*,No fim','começo da bateria: a escolha, com "A cada questão" marcada '+JSON.stringify(r&&r.gm));
 await x.act('qzfim','1');await W(200);r=await scr();
 ok(r.gm.join()==='A cada questão,No fim*'&&await ev(()=>S.qfim&&S.qfim.cad===true),'"No fim" escolhido e lembrado para os cadernos');
@@ -55,11 +55,11 @@ await ev(()=>document.querySelector('.qznav [data-act=qzent]').click());await W(
 r=await ev(()=>({res:(document.querySelector('.qzres')||{}).innerText||'',q:!!document.querySelector('.qzentq')}));
 ok(/3 de 3/.test(r.res)&&!r.q,'todas respondidas: Entregar entrega direto, sem confirmação '+JSON.stringify(r));
 /* próxima bateria do caderno começa em "No fim"; a revisão continua em "A cada questão" */
-await x.act('qzx');await W(250);await x.act('qall',cad);await W(250);r=await scr();ok(r.gm.join()==='A cada questão,No fim*','próxima bateria do caderno já começa em "No fim"');
+await x.act('qzx');await W(250);await ev(()=>{qcL().forEach(m=>m.qsh=false)});await x.act('qall',cad);await W(250);r=await scr();ok(r.gm.join()==='A cada questão,No fim*','próxima bateria do caderno já começa em "No fim"');
 const rv=await ev(c=>{const o=qLoad(c);qzOpen({cad:c,ids:o.qs.map(q=>q.id),i:0,res:{},fix:false,rq:c+':0',rk:''});return !!ui.qz.fim},cad);ok(!rv,'revisão por questões: continua "A cada questão" (lembrado à parte)');
 /* descartar: começar outra bateria com uma não entregue descarta, com Desfazer */
 await ev(c=>{const o=qLoad(c);ui.qz=null;qStart(c,o.qs.map(q=>q.id),0)},cad);await W(200);await ev(()=>qAns('C'));await x.act('qzx');await W(250);
-await x.act('qall',cad);await W(300);
+await ev(()=>{qcL().forEach(m=>m.qsh=false)});await x.act('qall',cad);await W(300);
 r=await ev(()=>({dr:Object.keys(S.qzp||{}).length,toast:(document.querySelector('#undo')||{}).innerText||''}));
 ok(r.dr===0&&/descartada/.test(r.toast),'outra bateria descarta a não entregue, com aviso e Desfazer '+JSON.stringify(r));
 /* esqueceu de escolher "a cada questão": Trocar corrige as marcadas e segue a cada questão */

@@ -4,7 +4,7 @@
    - o conteúdo fica fora de S (navegador: ciclo-q-ID; conta: documentos q-ID); S guarda só a lista e as respostas;
    - resolver CE e ME (mouse e teclado), comentário com negrito, resultado, só as erradas, corrigir gabarito;
    - renomear, excluir com Desfazer, backup com os cadernos, cada plano com os seus; barra de baixo com 5 itens cabe em 320px.
-   Uso: node lint/questoes.mjs <dados.json> [largura=390] */
+   Uso: node lint/questoes.mjs <dados.json> [largura=390]    (desde 2026-11-30, o embaralhar das questões fica desligado aqui: este teste confere a ordem do caderno) */
 import {open,mk,W} from './lib.mjs';import fs from 'fs';import path from 'path';
 const [F,WD]=process.argv.slice(2);const w=+(WD||390);let bad=0;const ok=(c,m)=>{console.log((c?'OK    ':'FALHA ')+m);if(!c)bad++};
 const S0=JSON.parse(fs.readFileSync(F,'utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;delete S0.qc;delete S0.qa;
@@ -46,7 +46,7 @@ await x.act('qed',cid);await x.act('qedmore',cid);await paste(QJ);r=await pv();o
 const one=JSON.stringify([{...QA[1],numero:4,enunciado:'Uma afirmação nova, só para acrescentar ao caderno.',gabarito:'C'}]);await paste(one);await pv();await ev(()=>document.querySelector('[data-f=qimp]').requestSubmit());await W(400);
 ok(await ev(id=>qcM(id).n===4&&qLoad(id).qs.length===4,cid),'acrescentar uma nova: o caderno passa a 4');
 /* 4. resolver */
-await x.act('qall',cid);await W(300);
+await ev(()=>{qcL().forEach(m=>m.qsh=false)});await x.act('qall',cid);await W(300);
 r=await ev(()=>({n:document.querySelector('.qzt .qzn').textContent,tag:document.querySelector('.qzmeta .snt').textContent,ce:document.querySelectorAll('.qzce .qzo').length,seg:document.querySelectorAll('.qzpr .qzps').length,cur:document.querySelectorAll('.qzps.cur').length}));ok(r.n==='Questão 1 de 4'&&r.tag==='Rol dos direitos'&&r.ce===2&&r.seg===4&&r.cur===1,'resolver: "Questão 1 de 4", assunto, Certo/Errado e a barra com uma marca por questão '+JSON.stringify(r));
 await x.act('qans','C');r=await ev(()=>({fb:document.querySelector('.qzfb').innerHTML,c:document.querySelector('.qzo[data-id=C]').className,e:document.querySelector('.qzo[data-id=E]').className}));
 ok(/Gabarito: Errado/.test(r.fb)&&/Onde está o erro/.test(r.fb)&&/<b>exemplificativo<\/b>/.test(r.fb)&&/ no/.test(r.c)&&/ ok/.test(r.e),'errou: gabarito, "Onde está o erro" e "O correto é" com negrito; a escolhida em vermelho, a certa em verde');
@@ -66,7 +66,7 @@ ok(r.gf==='C'&&r.ok&&r.last&&/Gabarito corrigido por você/.test(r.txt),'Gabarit
 await p.keyboard.press('Escape');await W(200);ok(await ev(()=>!ui.qz&&!!document.querySelector('.qzcad')),'Esc sai do resolver e volta ao caderno');
 await ev(()=>{let b,n=0;while((b=document.querySelector('.qzcad [data-act=qgtog][aria-expanded=false]'))&&n++<20)b.click()});await W(100);r=await ev(()=>({w:(document.querySelector('[data-act=qwrong]')||{}).textContent||'',ok:document.querySelectorAll('.qzcad .qzst.ok').length,no:document.querySelectorAll('.qzcad .qzst.no').length}));ok(r.w==='Só as erradas (1)'&&r.ok===3&&r.no===1,'caderno: ✓ e ✗ da última vez e "Só as erradas (1)" '+JSON.stringify(r));
 /* 4b. navegação: Pular (antes de responder), Voltar, setas, bandeira só depois de responder, sem resposta no resultado */
-await x.act('qall',cid);await W(200);
+await ev(()=>{qcL().forEach(m=>m.qsh=false)});await x.act('qall',cid);await W(200);
 r=await ev(()=>({nx:document.querySelector('.qzd [data-act=qnext]').textContent,pv:!!document.querySelector('.qzd [data-act=qprev]'),fl:!!document.querySelector('.qzd .qzflag')}));ok(r.nx==='Pular'&&!r.pv&&!r.fl,'1ª questão sem responder: "Pular", sem "Voltar" e sem a bandeira (não entrega o gabarito) '+JSON.stringify(r));
 await p.keyboard.press('ArrowRight');await W(200);ok(await ev(()=>ui.qz.i===1&&!!document.querySelector('.qzd [data-act=qprev]')),'→ pula para a 2ª; aparece "Voltar"');
 await p.keyboard.press('c');await W(200);ok(await ev(()=>!!document.querySelector('.qzd .qzflag')&&document.querySelector('.qzd [data-act=qnext]').textContent==='Próxima'),'depois de responder: bandeira no alto e "Próxima"');

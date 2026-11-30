@@ -8,7 +8,7 @@ const go=t=>ev(t=>{const e=[...document.querySelectorAll(`nav [data-tab=${t}]`)]
 const info=async(k,shot)=>{await x.act('info',k);const r=await ev(()=>{const d=document.querySelector('.infodlg');return d?{t:d.querySelector('h2').textContent,h:d.textContent}:null});if(shot)await p.screenshot({path:'saida/sobre-'+shot+'-'+w+'.png'});await x.act('infox');return r};
 /* aba Questões */
 await go('qz');await W(200);ok(await ev(()=>!!document.querySelector('[data-act=info][data-id=qzinfo]')),'aba Questões: ⓘ no título');
-let r=await info('qzinfo','questoes');ok(r&&r.t==='Questões'&&/Gemini/.test(r.h)&&/3 partes, uma a cada revisão da sessão \(depois de 1, 4 e 8 sessões\)/.test(r.h)&&/mais de um tópico/.test(r.h)&&/alternativas mudam de lugar/.test(r.h)&&/Zerar respostas/.test(r.h),'Sobre Questões: importar, divisão, tópicos, resolver, editar '+JSON.stringify(r&&r.h.slice(0,80)));
+let r=await info('qzinfo','questoes');ok(r&&r.t==='Questões'&&/Gemini/.test(r.h)&&/3 partes, uma a cada revisão da sessão \(depois de 1, 4 e 8 sessões\)/.test(r.h)&&/mais de um tópico/.test(r.h)&&/alternativas também mudam de lugar/.test(r.h)&&/ordem nova a cada vez/.test(r.h)&&/Zerar respostas/.test(r.h),'Sobre Questões: importar, divisão, tópicos, resolver, editar '+JSON.stringify(r&&r.h.slice(0,80)));
 /* Revisão por questões */
 await ev(()=>{S.rq={on:true,iv:[1,4,8],b:{},hold:[]};save();tab='rev';ui.rvt='questoes';render()});await W(200);
 ok(await ev(()=>!!document.querySelector('.rvrule [data-act=info][data-id=rq]')),'Revisão › Questões: ⓘ ao lado da regra');
