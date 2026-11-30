@@ -11,13 +11,16 @@
      caderno de erros, simulados e as cópias.
    Confere todo dia: respostas guardadas (até 5 por questão, datas, certo/errado), o resultado de cada bateria no Desempenho (uma linha por bateria, sem duplicar),
    rascunhos do "no fim" só onde deve, o caderno de erros (marcador às vezes, entrada automática com 2 erros, saída com 2 acertos, regra rígida), respostas do simulado também na origem, Estatísticas sem contar duas vezes, tela de Questões sem rolagem para o lado e sem erros.
-   Uso: node lint/simqz.mjs <dados.json> [dias=14] [largura=390] */
+   Check final: FROM=1 (relógio depois da última sessão dos dados, para o estado do simzero) e IMPUI=1 (importação pela tela no dia 1 e backup e volta no fim).
+   Uso: [FROM=1] [IMPUI=1] node lint/simqz.mjs <dados.json> [dias=14] [largura=390] */
 import {open,mk,W} from './lib.mjs';import fs from 'fs';
 const [F,ND='14',WD='390']=process.argv.slice(2);const w=+WD,ND_=+ND;let bad=0,nok=0;const fails=[];
 const ok=(c,m)=>{if(c)nok++;else{bad++;fails.push(m);console.log('FALHA '+m)}};
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
 const S0=JSON.parse(fs.readFileSync(F,'utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;S0.paused={};delete S0.rv;delete S0.qc;delete S0.qa;delete S0.qzp;delete S0.qfim;delete S0.qh;S0.rvf=null;
-const {b,p,errs}=await open({data:{'ciclo-estudos-v2':JSON.stringify(S0),'ciclo-welcome-skip':'1'},w,h:w<500?844:900});const x=mk(p);const ev=(f,...a)=>x.ev(f,...a);
+/* FROM=1 (check final): os dados vêm de uma simulação que avançou o relógio (simzero); começa no dia seguinte à última sessão */
+const FKO=process.env.FROM?(()=>{const D=(S0.sessions||[]).map(x=>x.date).filter(d=>/^\d{4}-\d\d-\d\d/.test(d||'')).sort(),t=D.length?Date.parse(D[D.length-1].slice(0,10)+'T12:00:00')+86400000-Date.now():0;return t>0?t:0})():0;
+const {b,p,errs}=await open({data:{'ciclo-estudos-v2':JSON.stringify(S0),'ciclo-welcome-skip':'1',...(FKO?{'__fkoff':String(FKO)}:{})},w,h:w<500?844:900});if(FKO)console.log('relógio: +'+Math.round(FKO/86400000)+' dias');const x=mk(p);const ev=(f,...a)=>x.ev(f,...a);
 const adv=ms=>ev(ms=>localStorage.setItem('__fkoff',String((+(localStorage.getItem('__fkoff')||0))+ms)),ms);
 const click=async(sel,wait=150)=>{const r=await ev(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true},sel);await W(wait);return r};
 /* ---------- dia 1: cadernos ---------- */
@@ -29,6 +32,37 @@ const AV=await ev(j=>{const id=uid(),P=qPrev({txt:j});qcL().push({id,subj:QAV,no
 const cads=[...C.cads,AV];
 /* o mesmo JSON do avulso colado de novo (para o "Excluir lá também") */
 const AV2=await ev(j=>{const id=uid(),P=qPrev({txt:j});qcL().push({id,subj:QAV,nome:'Avulso repetido',n:P.qs.length,ce:0,me:0,d:today()});qSave(id,{qs:P.qs});save();return id},avJ);
+/* IMPUI=1 (check final): um caderno pela janela Novo caderno, colando um bloco com os erros típicos do Gemini; depois Acrescentar com "+ Outro bloco" */
+const UIV={imp:0,add:0};
+if(process.env.IMPUI){
+ const sid=await ev(()=>qSubs()[0].id),av1=JSON.parse(avJ)[0].enunciado;
+ const raw='[\n {\n  "numero": 1,\n  "tipo": "CE",\n  "topico": "Jornada",\n  "enunciado": "Jornada questão um: afirmação para julgar.",\n  "gabarito": "C",\n  "comentario": {\n   "por_que_certa": “porque a regra diz assim”, segundo a aula.",\n   "comentario_do_arquivo": null\n  }\n },\n'+
+  ' {"numero": 2, "tipo": "ME", "topico": "Jornada", "comando": "Jornada questão dois: o texto veio só no comando; assinale a correta.", "enunciado": "", "alternativas": {"A": "um", "B": "dois", "C": "três", "D": "quatro"}, "gabarito": "B"},\n'+
+  ' {"numero": 3, "tipo": "CE", "topico": "Jornada", "enunciado": "Jornada questão um: afirmação para julgar.", "gabarito": "C"},\n'+
+  ' {"numero": 4, "tipo": "CE", "topico": "Jornada", "enunciado": "Jornada questão quatro: comentário com reticências.", "gabarito": "E", "comentario": {"comentario_do_arquivo": "O professor começa assim... e o resto não veio.\\nErrado."}},\n'+
+  ' {"numero": 5, "tipo": "CE", "topico": "Jornada", "enunciado": '+JSON.stringify(av1)+', "gabarito": "C"}\n]';
+ const put=async t=>{await ev(t=>{const e=[...document.querySelectorAll('#modal textarea[name=qj]')].pop();e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}))},t);await W(700)};
+ await ev(()=>{tab='qz';ui.qcad=null;ui.qz=null;render()});await W(200);
+ if(!await click(`[data-act=qnew][data-id="${sid}"]`,300)){await ev(s=>{ui.qimp={subj:s,cad:null,ses:'',nome:'',txt:''};render()},sid);await W(300)}
+ await put(raw);
+ const pv=await ev(()=>{const e=document.querySelector('.qzpv');return e?e.innerText:''});
+ ok(/4 questões lidas/.test(pv)&&/1 repetida/.test(pv)&&/Na questão 4, o comentário do professor tem reticências/.test(pv)&&/A questão 5 já está em/.test(pv),'importar pela tela: a prévia lê 4 (aspa curva consertada), 1 repetida, avisa as reticências e a que já está no avulso '+JSON.stringify(pv));
+ await ev(()=>{const n=document.querySelector('#modal [name=qn]');if(n){n.value='Jornada pela tela';n.dispatchEvent(new Event('input',{bubbles:true}))}document.querySelector('#modal form[data-f=qimp]').requestSubmit()});await W(400);
+ const UIC=await ev(()=>ui.qcad);
+ const sv=await ev(([c,a1])=>{const o=qLoad(c);if(!o)return null;const q=n=>o.qs.find(x=>x.n===n),tw=[...qcL()].filter(m=>m.subj===QAV).flatMap(m=>qLoad(m.id).qs.filter(x=>x.en===a1).map(x=>x.id));
+  return {n:o.qs.length,oe:(q(1).c||{}).pq,en2:q(2).en,cm2:q(2).cm,lk5:q(5).lk,tw}},[UIC,av1]);
+ ok(sv&&sv.n===4&&/^“porque/.test(sv.oe||'')&&/só no comando/.test(sv.en2)&&!sv.cm2&&sv.tw.includes(sv.lk5),'importar pela tela: salva 4, com a aspa consertada, o texto do comando no enunciado e a 5 ligada à do avulso '+JSON.stringify(sv));UIV.imp++;
+ /* Acrescentar com "+ Outro bloco" */
+ await ev(c=>{const m=qcM(c);ui.qed={id:c,nome:m.nome,ses:''};render()},UIC);await W(250);
+ if(!await click('#modal [data-act=qedmore]',300))ok(false,'Editar caderno: sem "Acrescentar"');
+ await put(JSON.stringify([{numero:1,tipo:'CE',topico:'Jornada',enunciado:'Jornada bloco 1: primeira nova.',gabarito:'E'},{numero:2,tipo:'CE',topico:'Jornada',enunciado:'Jornada bloco 1: segunda nova.',gabarito:'C'}]));
+ if(!await click('#modal [data-act=qbadd]',300))ok(false,'Acrescentar: sem "+ Outro bloco"');
+ await put(JSON.stringify([{numero:1,tipo:'CE',topico:'Jornada',enunciado:'Jornada bloco 2: terceira nova.',gabarito:'C'},{numero:2,tipo:'CE',topico:'Jornada',enunciado:'Jornada bloco 1: segunda nova.',gabarito:'C'}]));
+ await ev(()=>document.querySelector('#modal form[data-f=qimp]').requestSubmit());await W(400);
+ const na=await ev(c=>(qLoad(c)||{qs:[]}).qs.length,UIC);
+ ok(na===7,`Acrescentar em dois blocos: 3 novas (a repetida do bloco 2 fica de fora), o caderno fica com 7 (tem ${na})`);UIV.add++;
+ await ev(()=>{ui.qimp=null;ui.qed=null;ui.qcad=null;render()});cads.push(UIC);
+}
 /* revisão por questões: liga, registra a 1ª sessão da disciplina do caderno 1 e liga o caderno a ela */
 const RQS=await ev(c=>{S.rq={on:true,iv:[1,4,8],b:{},hold:[]};const m=qcM(c),s=S.subjects.find(x=>x.id===m.subj);s.topics=s.topics||[];if(!s.topics.length)s.topics.push({id:'tsq',name:'Tópico da simulação',done:false,links:[]});
  const st=()=>{const t=s.topics[0];S.sel.subj=s.id;S.sel.groups=[{id:uid(),nt:t.name,tid:t.id,rows:[{id:uid(),kind:'aula',name:'Aula '+(S.sessions.length+1),link:''}]}];addSession(30)};st();window.__rqst=st;
@@ -202,6 +236,19 @@ for(let day=1;day<=ND_;day++){
  await check(day);
  console.log(`dia ${day}: ok ${nok}, falhas ${bad}`);
  await adv(86400000);await ev(()=>render());await W(200)}
+/* IMPUI=1 (check final): no fim, backup e volta; cadernos, respostas, caderno de erros, simulados e Desempenho voltam iguais */
+if(process.env.IMPUI){
+ const snap=()=>ev(()=>JSON.stringify({qc:S.qc,qa:S.qa||{},qh:S.qh||{},qs:Object.fromEntries(qcL().map(m=>[m.id,(qLoad(m.id)||{qs:[]}).qs]))}));
+ const s0=await snap();
+ const bk=await ev(()=>new Promise(res=>{const U=URL.createObjectURL;URL.createObjectURL=bl=>{bl.text().then(res);URL.createObjectURL=U;return U(bl)};const A=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){HTMLAnchorElement.prototype.click=A};bkOut()}));
+ const bpath=(await import('path')).resolve('saida/simqz-backup.json');fs.writeFileSync(bpath,bk);
+ await ev(()=>{qcL().forEach(m=>{localStorage.removeItem('ciclo-q-'+m.id);delete QC[m.id]});S.qc=[];S.qa={};S.qh={};save();render()});
+ const [fc]=await Promise.all([p.waitForFileChooser(),ev(()=>bkIn())]);await fc.accept([bpath]);await W(1200);
+ const s1=await snap(),A=JSON.parse(s0),B=JSON.parse(s1),dif=[];
+ ['qc','qa','qh'].forEach(k=>{if(JSON.stringify(A[k])!==JSON.stringify(B[k]))dif.push(k)});Object.keys(A.qs).forEach(id=>{if(JSON.stringify(A.qs[id])!==JSON.stringify(B.qs[id]))dif.push('caderno '+id)});
+ ok(!dif.length,'backup e volta: cadernos, respostas, caderno de erros, simulados e Desempenho voltam iguais '+dif.slice(0,5).join(', '));
+ console.log('importação pela tela vista: '+JSON.stringify(UIV));if(!UIV.imp||!UIV.add){bad++;console.log('FALHA a simulação não passou pela importação pela tela '+JSON.stringify(UIV))}
+}
 const fin=await ev(()=>({cad:qcL().length,sim:qcL().filter(c=>c.sim).length,resp:Object.values(S.qa||{}).reduce((a,o)=>a+Object.values(o).reduce((b,L)=>b+L.length,0),0),linhas:Object.values(S.qh||{}).reduce((a,L)=>a+L.length,0)}));
 console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));console.log('excluir questão visto: '+JSON.stringify(DLV));console.log('corrigir nas cópias visto: '+JSON.stringify(EDV));if(ND_>=10&&(!EDV.ed||!EDV.un||!EDV.gb)){bad++;console.log('FALHA a simulação não passou por corrigir nas cópias '+JSON.stringify(EDV))}if(ND_>=10&&(!DLV.del||!DLV.tw||!DLV.undo||!DLV.rq)){bad++;console.log('FALHA a simulação não passou por excluir, desfazer e o caderno da revisão '+JSON.stringify(DLV))}if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
 await p.screenshot({path:'saida/simqz-'+w+'.png',fullPage:true});await b.close();process.exit(bad?1:0);

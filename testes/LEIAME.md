@@ -36,3 +36,8 @@ Cada bateria roda 3 testes ao mesmo tempo (`J=3`, o padrão; `J=1 bash todos.sh 
   `SRV=1` liga a revisão por sessões; `PLANOS=2` cria um 2º plano (o outro sistema de revisão) e alterna os planos a cada dia, conferindo que um não mexe no outro.
 - `node lint/simfoco.mjs <dados> saida/foco ciclos|grupos [dias] [largura]`: o mesmo, tudo pelo modo foco.
 - `node lint/deadcode.mjs ../index.html`, `deadcss.mjs`, `deadact.mjs`: código, classes e ações sem uso.
+- `bash jornada.sh`: jornada do zero do **check final** (cerca de 1 hora): simzero `REP=1`, depois simqz sobre o estado final dele (`FROM=1`: o relógio começa no dia seguinte à última sessão; `IMPUI=1`: importa um caderno pela tela com os erros típicos do Gemini, acrescenta em dois blocos e, no fim, faz backup e volta), auditoria e explorador sobre o mesmo estado (`FKOFF`) e a cobertura; resumo em `saida/jornada/resumo.txt`.
+- `node lint/cobertura.mjs ../index.html [pastas]`: lista as ações do app que nenhum teste chama pelo nome. Com pastas da auditoria (`tocados-*.json`) ou do registro de ações, separa as tocadas das nem tocadas; as que não têm caminho na tela ficam fora da conta (lista `SEMTELA`).
+- `ACTLOG=<pasta>` (com qualquer teste ou bateria): anota cada ação tocada de verdade, para a cobertura. Ex.: `ACTLOG=saida/acts bash todos.sh 3`.
+- `FKOFF=<ms>`: abre o app com o relógio adiantado (para testar sobre um estado com datas no futuro).
+- `lint/acoes1.mjs` a `acoes5.mjs` (bateria 3): as ações que nenhum teste tocava (editar ciclo, revisões e rodadas, calendário e anotações, plano/registro/cronômetro, Questões e backup).

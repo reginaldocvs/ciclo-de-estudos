@@ -92,7 +92,9 @@ async function rules(p,errs,tag){const bad=[];
  return bad.concat(r).map(([rule,msg])=>({rule,msg,tag}))}
 
 /* recarrega e confere se os dados voltam iguais */
-async function reloadCheck(p,errs){const a=await p.evaluate(()=>JSON.stringify(S));await p.reload();await W(700);const b=await p.evaluate(()=>JSON.stringify(S));
+async function reloadCheck(p,errs){const a=await p.evaluate(()=>JSON.stringify(S));await p.reload();await W(700);let b=await p.evaluate(()=>JSON.stringify(S));
+ /* recarregar fora da aba Revisão volta ao modo estudo (o lado da revisão fica guardado em S.alt): volta à Revisão antes de comparar */
+ if(JSON.parse(a).mode==='review'&&JSON.parse(b).mode!=='review'){await p.evaluate(()=>{const e=[...document.querySelectorAll('[data-tab=rev]')].find(e=>e.getClientRects().length);if(e)e.click()});await W(500);b=await p.evaluate(()=>JSON.stringify(S))}
  if(a===b)return [];const A=JSON.parse(a),B=JSON.parse(b),ks=diff(A,B),out=[];
  const tm=A.timer?(+A.timer.acc||0)+(A.timer.running&&A.timer.start?1:0):0;
  if(pzSum(B)<pzSum(A)||(tm>0&&pzSum(B)<=pzSum(A)&&A.sel&&A.progress&&(A.progress[A.sel.subj]||0)<((A.subjects.find(x=>x.id===A.sel.subj)||{}).goal||0)))out.push({rule:'tempo perdido ao recarregar',msg:'pausado antes '+pzSum(A)+'ms + cronômetro '+(A.timer&&A.timer.acc)+'ms → pausado depois '+pzSum(B)+'ms'});

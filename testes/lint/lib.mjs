@@ -5,9 +5,11 @@ export async function open({w=1280,h=800,fresh=true,data=null,off=0,cd=false}={}
  const b=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,protocolTimeout:120000});
  const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push('pageerror: '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
  await p.evaluateOnNewDocument(()=>{const D=Date,off=()=>+(localStorage.getItem('__fkoff')||0);class F extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+off())}static now(){return D.now()+off()}};window.Date=F});
- await p.evaluateOnNewDocument(()=>{window.__acessoUrl=''}); /* nenhum teste avisa o script real de pedidos de acesso */
+ await p.evaluateOnNewDocument(()=>{window.__acessoUrl=''});
+ if(process.env.ACTLOG){const fs=await import('fs');fs.mkdirSync(process.env.ACTLOG,{recursive:true});const F=`${process.env.ACTLOG}/${process.pid}-${Date.now()}.txt`,seen=new Set();await p.exposeFunction('__actlog',a=>{if(!seen.has(a)){seen.add(a);fs.appendFileSync(F,a+'\n')}});
+  await p.evaluateOnNewDocument(()=>{const L=e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-act]');if(t&&window.__actlog)window.__actlog(t.dataset.act)};document.addEventListener('click',L,true);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')L(e)},true)})} /* check final: anota cada ação tocada (lint/cobertura.mjs) */ /* nenhum teste avisa o script real de pedidos de acesso */
  await p.setViewport({width:w,height:h,deviceScaleFactor:1});
- await p.goto('http://localhost:8765/');if(fresh)await p.evaluate(()=>localStorage.clear());if(data)await p.evaluate(d=>{for(const k in d)localStorage.setItem(k,d[k])},data);await p.goto('http://localhost:8765/');await W(500);if(!cd)await p.evaluate(()=>{try{S.cdOff=true;save()}catch(e){}});
+ await p.goto('http://localhost:8765/');if(fresh)await p.evaluate(()=>localStorage.clear());if(process.env.FKOFF)data={...(data||{}),__fkoff:process.env.FKOFF}; /* check final: abrir dados com datas no futuro (estado do simzero) */if(data)await p.evaluate(d=>{for(const k in d)localStorage.setItem(k,d[k])},data);await p.goto('http://localhost:8765/');await W(500);if(!cd)await p.evaluate(()=>{try{S.cdOff=true;save()}catch(e){}});
  return {b,p,errs};
 }
 export const mk=p=>({

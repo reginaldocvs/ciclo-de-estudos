@@ -1336,7 +1336,7 @@ const uniq=a=>[...new Set(a)];
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const seed=()=>({subjects:[],cycle:1,type:'regular',progress:{},sessions:[],checked:{},reviewEvery:5,sinceReview:0,regDone:[],reviewSrc:[],completed:0,sel:{subj:null,topic:''},timer:{running:false,start:0,acc:0},rvgOff:true,trv:{off:true}}); /* base vazia (também para ler backups): revisões desligadas. App vazio liga a por ciclos e a por questões; plano novo copia as do plano atual (freshPlan) */
 /* Ao atualizar a página, continua na aba em que estava (guardada por janela; janela nova abre no Ciclo) */
-const TABS=['ciclo','rev','reg','st','bk'];let S=load(KEY),tab=(()=>{try{const t=sessionStorage.getItem('ciclo-tab-atual');return TABS.includes(t)?t:'ciclo'}catch(x){return 'ciclo'}})();const ui={open:new Set()};
+const TABS=['ciclo','rev','qz','reg','st','bk'];let S=load(KEY),tab=(()=>{try{const t=sessionStorage.getItem('ciclo-tab-atual');return TABS.includes(t)?t:'ciclo'}catch(x){return 'ciclo'}})();const ui={open:new Set()};
 /* Trocar de aba deixa a aba de destino como nova: some o que foi mexido só para ver (seleções, filtros, meses, blocos abertos,
    anotações e listas expandidas). Preferências salvas no plano (modo do Histórico, cartões recolhidos) continuam. */
 /* Disciplina da vez na ordem do ciclo, ao abrir o app e ao voltar para a aba Ciclo; nunca durante um estudo, edição ou revisão */

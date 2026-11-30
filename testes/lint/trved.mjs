@@ -19,6 +19,8 @@ let r=await ev(()=>{const d=document.querySelector('.dlg[aria-label="Editar revi
 ok(r&&r.date&&r.m&&r.qa>=1&&r.note,'janela Editar revisão: tempo e acertos, sem campo de data '+JSON.stringify(r));
 await p.keyboard.press('Escape');await W(300);ok(await ev(()=>!ui.trved&&!document.querySelector('.dlg[aria-label="Editar revisão"]')),'Esc fecha');
 await ev(id=>document.querySelector(`[data-act=trved][data-id="${id}"]`).click(),id);await W(400);
+await ev(()=>document.querySelector('.ov[data-act=trvedx]').click());await W(300);ok(await ev(()=>!ui.trved&&!document.querySelector('.dlg[aria-label="Editar revisão"]')),'tocar fora fecha (check final)');
+await ev(id=>document.querySelector(`[data-act=trved][data-id="${id}"]`).click(),id);await W(400);
 await ev(()=>{const d=document.querySelector('.dlg[aria-label="Editar revisão"]');const set=(n,v)=>{const i=d.querySelector(`[name="${n}"]`);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};set('m','0h35');const a=d.querySelector('input[name^=qa]'),t=d.querySelector('input[name^=qt]');a.value='8';t.value='10';a.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('input',{bubbles:true}));d.querySelector('form').requestSubmit()});await W(400);
 r=await ev(id=>{const r=S.sessions.find(x=>x.id===id),q=(r.items||[]).find(i=>+i.tq>0)||r,T=S.trv.t[r.trv]||{};return {min:r.min,ac:q.ac,tq:q.tq,date:r.date,trvd:r.trvd,tq2:(T.q||{})[r.trvd||r.date],open:!!ui.trved}},id);
 ok(r.min===35&&r.ac===8&&r.tq===10&&!r.open,'salvar: tempo 35min e 8 de 10 no registro '+JSON.stringify(r));

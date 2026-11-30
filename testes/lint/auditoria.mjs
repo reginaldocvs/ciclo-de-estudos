@@ -60,17 +60,17 @@ async function judge(where,c,a,z){
  else if(!z.dlg&&!a.dlg&&a.s===z.s&&a.html!==z.html&&/ver|mostrar|mais|todas|todos|abrir|expandir/i.test(c.t)){const before=new Set(a.appLeaf),nw=z.appLeaf.filter(t=>!before.has(t));
   if(nw.length===0)add('só repete',where,`"${c.t}" muda a tela mas não mostra nada novo`)}}
 
-let nClicks=0;
+let nClicks=0;const TOC=new Set(); /* ações tocadas (para o lint/cobertura.mjs) */
 for(const scr of SCREENS){const where=scr.join('/')+'@'+w+(days?'+'+days+'d':'');
  await reset(scr);await textChecks(where);const top=await ctrls();
  for(const c of top){if(c.act==='rvt'||(c.act&&scr[0]===c.act))continue;
-  await reset(scr);const a=await snap();if(!(await clickSig(c.sig)))continue;nClicks++;await W(500);const z=await snap();
+  await reset(scr);const a=await snap();if(!(await clickSig(c.sig)))continue;nClicks++;if(c.act)TOC.add(c.act);await W(500);const z=await snap();
   await judge(where,c,a,z);await textChecks(where+' › '+c.t);
   /* um nível dentro da janela que abriu */
   if(z.dlg&&!a.dlg){const inner=(await ctrls()).slice(0,25);
    for(const d of inner){if(/fechar|cancelar|voltar|close/i.test(d.t)||/close|back|cancel/i.test(d.act))continue;
-    await reset(scr);if(!(await clickSig(c.sig)))break;await W(450);const a2=await snap();if(!(await clickSig(d.sig)))continue;nClicks++;await W(500);const z2=await snap();
+    await reset(scr);if(!(await clickSig(c.sig)))break;await W(450);const a2=await snap();if(!(await clickSig(d.sig)))continue;nClicks++;if(d.act)TOC.add(d.act);await W(500);const z2=await snap();
     await judge(where+' › '+z.dlg,d,a2,z2);await textChecks(where+' › '+z.dlg+' › '+d.t)}}}}
 await b.close();
 const L=[...found.values()];fs.mkdirSync(OUT,{recursive:true});fs.writeFileSync(`${OUT}/audit-${F.split(/[\\/]/).pop().replace('.json','')}-${w}-${days}.json`,JSON.stringify(L,null,1));
-console.log(`${nClicks} toques, ${L.length} achados`);L.forEach(x=>console.log(`${x.kind.padEnd(18)} ${x.where} :: ${x.msg}${x.n>1?' (x'+x.n+')':''}`));
+fs.writeFileSync(`${OUT}/tocados-${w}-${days}.json`,JSON.stringify([...TOC].sort()));console.log(`${nClicks} toques, ${L.length} achados`);L.forEach(x=>console.log(`${x.kind.padEnd(18)} ${x.where} :: ${x.msg}${x.n>1?' (x'+x.n+')':''}`));

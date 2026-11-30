@@ -32,6 +32,11 @@ const st=await x.ev(()=>({rv:S.rv,mode:S.mode,type:S.type,cy:S.cycle,goals:Objec
 ok(st.rv&&st.rv.cy&&st.mode==='review'&&st.cy===c0+2&&await x.ev(()=>tab==='rev'),'ciclo de revisão começa sozinho, ciclo de estudo não avança: '+JSON.stringify({src:st.rv&&st.rv.src,cy:st.cy}));
 ok(Object.keys(goals).every(id=>!st.goals[id]||st.goals[id]===goals[id]),'metas iguais às de estudo');
 await shot('revisao');
+/* check final: no ciclo de revisão, duplicar uma sessão e remover a cópia (rvdel) */
+{await x.act('edopen');await W(200);const o=await x.ev(()=>actives()[0].id);await x.act('dup',o);const cp=await x.ev(o=>{const c=S.subjects.filter(s=>s.of===o).pop();return c?c.id:null},o);
+ ok(!!cp,'revisão: duplicar a sessão');const n1=await x.ev(()=>actives().length);await x.act('rvdel',cp);
+ ok(await x.ev(([cp,n])=>!actives().some(s=>s.id===cp)&&actives().length===n-1,[cp,n1]),'revisão: remover a sessão duplicada (vazia)');
+ ok(await x.ev(o=>!document.querySelector(`[data-act=rvdel][data-id="${o}"]`),o),'a única sessão da disciplina não tem remover');await x.act('edclose');await W(200)}
 const txt=await x.ev(()=>document.getElementById('app').innerText);ok(/Tópico C/.test(txt),'tópicos dos ciclos aparecem para revisar');
 // aba Revisão mostra o mesmo; volta ao Ciclo continua em revisão
 await tabTo('ciclo');ok(await x.ev(()=>S.mode==='study'&&/Ciclo de revisão em andamento/.test(document.getElementById('app').innerText)),'aba Ciclo avisa e espera');await shot('ciclo-espera');await x.ev(()=>document.querySelector('#app [data-tab=rev]').click());await W(300);ok(await x.ev(()=>S.mode==='review'&&rvtCur()==='ciclos'&&!!document.querySelector('.seg.on[data-id=ciclos]')&&!!document.querySelector('#app [data-act=rreg]')),'Continuar revisão abre a visão Ciclos com a revisão');
@@ -57,6 +62,9 @@ await finish();await x.act('next');await W(250);await finish();
 await x.act('next');await W(300);ok(await x.ev(()=>!!(S.rv&&S.rv.cy)),'2ª revisão começa');
 await x.act('rvcancel');await tabTo('ciclo');await W(300);
 ok(/Ciclo de revisão/.test(await x.ev(()=>document.getElementById('app').innerText)),'cancelar mostra o aviso com Começar/Pular');await shot('portao');
+/* check final: Começar revisão (cystart) retoma; cancela de novo para testar o pular */
+await x.ev(()=>document.querySelector('#app .cyg [data-tab=rev],#app [data-tab=rev].btn').click());await W(300);await x.act('cystart');await W(300);ok(await x.ev(()=>!!(S.rv&&S.rv.cy)&&S.mode==='review'),'Começar revisão: o ciclo de revisão volta');
+await x.act('rvcancel');await tabTo('ciclo');await W(300);
 await x.act('cyskip');await W(300);ok(await x.ev(()=>!cyDue()&&S.cyrv.last===S.cycle-1),'pular libera o ciclo');
 // religar grupos desliga ciclos
 await tabTo('rev');await x.act('rvadj');await W(200);await x.ev(()=>document.querySelector('[data-act=rvsys][data-id=g]').click());await W(200);ok(await x.ev(()=>rgOn()&&!cyOn()),'ligar grupos desliga ciclos');

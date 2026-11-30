@@ -37,6 +37,7 @@ await toQz(B);await W(200);await B.ev(id=>document.querySelector(`[data-act=qope
 for(let i=0;i<40&&!(await B.ev(()=>!!document.querySelector('.qzcad .qzcm')));i++)await W(250);
 ok(await B.ev(id=>qLoad(id)&&qLoad(id).qs.length===3&&/3\squestões/.test((document.querySelector('.qzcad .qzcm')||{}).textContent||''),cid),'B abre o caderno: o conteúdo vem da conta');
 /* B resolve: as respostas voltam para A, sem reenviar o caderno */
+await B.ev(()=>{qcL().forEach(m=>m.qsh=false)}); /* sem embaralhar: as respostas abaixo seguem a ordem do caderno */
 const qw0=qWrites.B;await B.ev(id=>document.querySelector(`[data-act=qall][data-id="${id}"]`).click(),cid);await W(200);
 for(const k of ['E','C','B']){await B.ev(k=>document.querySelector(`.qzd [data-act=qans][data-id="${k}"]`).click(),k);await W(150);await B.ev(()=>document.querySelector('.qzd [data-act=qnext]').click());await W(150)}
 await settle(B);ok(qWrites.B===qw0,'resolver não reenvia o caderno ('+(qWrites.B-qw0)+' gravações do caderno)');

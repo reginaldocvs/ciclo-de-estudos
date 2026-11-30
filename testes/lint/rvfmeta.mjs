@@ -14,4 +14,6 @@ ok(await x.ev(()=>S.rvf.run),'o cronômetro continua');await p.screenshot({path:
 await x.ev(()=>{S.rvf.start-=60*60000});await W(1300);r=await rd();ok(Math.abs(r.x-33.3)<1,'com +1h12 o extra fica em um terço ('+r.x+'%)');
 // pausa e recarrega: continua igual
 await x.act('rvfpz');await W(400);r=await rd();ok(r.gl==='45min ✓ · +1h12'&&r.ov,'pausado: '+r.gl);
+/* check final: reiniciar o cronômetro da revisão (rvfrz) zera e fica parado */
+await x.act('rvfrz');await W(400);ok(await x.ev(()=>S.rvf&&S.rvf.acc===0&&!S.rvf.run&&!S.rvf.start),'Reiniciar cronômetro: zera e fica parado');
 console.log(errs.length?'erros: '+JSON.stringify(errs):'');ok(!errs.length,'sem erros');console.log(bad?'FALHAS: '+bad:'TUDO OK');await b.close();

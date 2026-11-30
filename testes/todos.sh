@@ -15,6 +15,7 @@ case "$1" in
 2) for t in bkskip bkmove bkstale bkitems qrow rfchk backnav rvfoco rvfmeta; do r $t node lint/$t.mjs $O/rvf 390; done; r swapanim node lint/swapanim.mjs 390
    for t in noname pause onetab notetog tmd rvoff tvoff fixchk; do r $t node lint/$t.mjs dados $O/reg; done ;;
 3) r cyrv node lint/cyrv.mjs $O/reg; r blk node lint/blk.mjs $O/reg; r acitem node lint/acitem.mjs $O/aci 390; r bkac node lint/bkac.mjs
+   for t in acoes1 acoes2 acoes3 acoes4 acoes5; do r $t node lint/$t.mjs 390; r ${t}D node lint/$t.mjs 1280; done # check final: ações que nenhum teste tocava
    r hist2 node lint/hist2.mjs dados/data-rv2.json "$O"; r rvtags node lint/rvtags.mjs dados/data-rv2.json "$O"
    for t in cicacert cicrvac cicnotopic regantes; do r $t node lint/$t.mjs $F "$O/x.png"; done
    r seldel node lint/seldel.mjs $F; r trvstart node lint/trvstart.mjs $F; r plnome node lint/plnome.mjs $F

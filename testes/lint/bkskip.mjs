@@ -12,6 +12,9 @@ const row=()=>x.ev(()=>{const r=document.querySelector('#app .bkrow');return {se
 const breg=async id=>{await x.act('bkreg',id);await x.submit('#modal form[data-f=bkreg]');await W(250)};
 ok((await row()).sel,'bloco na vez: marcador destacado');
 ok(await x.ev(()=>!document.querySelector('#app .srow.cur')),'nenhuma disciplina destacada junto');
+/* check final: com outra disciplina escolhida, tocar no marcador do bloco da vez (blkpick) volta ao bloco */
+await x.ev(()=>{const o=actives().find(s=>s.id!==(current()||{}).id);S.sel.subj=o.id;render()});await W(200);
+{const r0=await row();await x.ev(()=>document.querySelector('#app .bkrow[data-act=blkpick]').click());await W(250);const r1=await row();ok(r0.act==='blkpick'&&!r0.sel&&r1.sel,'outra disciplina escolhida: tocar no bloco da vez volta a ele '+JSON.stringify([r0.act,r0.sel,r1.sel]))}
 ok((await foot())==='Pular revisão|btn g','sem revisar: Pular revisão (discreto): '+await foot());
 await breg(A[0]);
 ok(/Revisado/.test(await x.ev(()=>document.querySelector('#app .bkok').innerText)),'selo diz Revisado');
