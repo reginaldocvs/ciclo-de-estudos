@@ -26,6 +26,9 @@ let q=await ev(j=>{const P=qParse(j);return P.err?{err:P.err}:{n:P.qs.length,oe:
 ok(q.n===2&&q.oe==='\u201cum trecho\u201d, por restrição.'&&q.oc==='\u201ctexto todo curvo\u201d'&&q.en2==='Diz: \u201cassim\u201d.','aspa curva no começo do texto (e o texto todo entre curvas): o app conserta e lê '+JSON.stringify(q));
 q=await ev(j=>qParse(j).err||'',BQ.replace('"gabarito": "C"','"gabarito": "C",,'));
 ok(/JSON está quebrado/.test(q),'outro defeito continua com a mensagem de JSON quebrado '+JSON.stringify(q));
+/* o texto veio só no comando (enunciado vazio): vira o enunciado; com os dois, nada muda; sem nenhum, fica de fora */
+q=await ev(j=>{const P=qParse(j);return {n:P.qs.length,bad:P.bad||[],q:P.qs.map(q=>({cm:q.cm,en:q.en}))}},JSON.stringify([{numero:1,tipo:'ME',comando:'Ana pediu certidão. A exigência é',enunciado:'',alternativas:AL,gabarito:'A'},{numero:2,tipo:'CE',comando:'Julgue o item.',enunciado:'Afirmação.',gabarito:'C'},{numero:3,tipo:'CE',comando:'',enunciado:'',gabarito:'C'}]));
+ok(q.n===2&&q.q[0].en==='Ana pediu certidão. A exigência é'&&q.q[0].cm===''&&q.q[1].cm==='Julgue o item.'&&q.q[1].en==='Afirmação.'&&q.bad.length===1&&/questão 3: sem enunciado/.test(q.bad[0]),'texto só no comando: vira o enunciado; sem texto nenhum, fica de fora '+JSON.stringify(q));
 /* na tela: a frase aparece uma vez só */
 await ev(j=>{const s=current(),P=qPrev({txt:j}),id=uid();qcL().push({id,subj:QAV,nome:'Repetidos',n:P.qs.length,ce:3,me:2,d:today()});qSave(id,{qs:P.qs});tab='qz';ui.qcad=id;qzOpen({cad:id,ids:P.qs.map(q=>q.id),i:1,res:{},fix:false});save();render()},JSON.stringify(J));await W(400);
 const t=await ev(()=>(document.querySelector('.qzd')||document.body).innerText);
