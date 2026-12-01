@@ -4,6 +4,7 @@
 # IMPUI=1: importação pela tela no dia 1, backup e volta no fim; 21 dias) -> auditoria e explorador sobre o mesmo estado (FKOFF: o relógio deles também avança).
 # Uso: bash jornada.sh   (escreve saida/jornada/resumo.txt)
 cd "$(dirname "$0")"
+export NODE_OPTIONS="--import=./lint/dl.mjs ${NODE_OPTIONS:-}" # backups baixados pelos testes em saida/backups-teste, não na pasta Downloads
 O=saida/jornada;rm -rf $O;mkdir -p $O/z $O/aud $O/explo
 s(){ n="$1"; shift; out=$(timeout 3000 env "$@" 2>&1); rc=$?; echo "$out" > "$O/$(echo $n | tr ' ' '_').log"; echo "$n rc=$rc falhas=$(echo "$out" | grep -c 'FALHA')"; echo "$out" | grep 'FALHA' | head -8 | cut -c1-240; }
 {

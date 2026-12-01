@@ -3,6 +3,7 @@
 # + simulação de Questões (simqz) e, com a cópia do backup mais recente, simreal ciclos/grupos e simqz com os dados reais (desde 2026-11-26)
 # PLANOS=2 entra só depois de perguntar ao usuário; para deixar de fora: SEMPLANOS=1 bash super.sh
 cd "$(dirname "$0")"
+export NODE_OPTIONS="--import=./lint/dl.mjs ${NODE_OPTIONS:-}" # backups baixados pelos testes em saida/backups-teste, não na pasta Downloads
 D=dados/rico.json;O=saida/super;mkdir -p $O/rq $O/srv $O/p2 $O/fc $O/fg $O/z $O/explo $O/aud
 for g in 1 2 3 4; do out=$(bash todos.sh $g 2>&1); echo "bateria $g: $(echo "$out" | grep -c '^OK') OK, $(echo "$out" | grep -c '^FALHA') falhas"; echo "$out" | grep -A3 '^FALHA'; done
 s(){ n="$1"; shift; out=$(timeout 1500 env "$@" 2>&1); rc=$?; echo "$n rc=$rc ok=$(echo "$out" | grep -c '^OK') falhas=$(echo "$out" | grep -c 'FALHA')"; echo "$out" | grep 'FALHA' | head -5 | cut -c1-220; }

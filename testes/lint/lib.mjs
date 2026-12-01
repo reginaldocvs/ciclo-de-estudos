@@ -1,4 +1,4 @@
-import puppeteer from 'puppeteer-core';
+import puppeteer from 'puppeteer-core';import './dl.mjs'; /* backups e outros downloads dos testes em saida/backups-teste */
 export const W=ms=>new Promise(r=>setTimeout(r,ms));
 /* cd: contagem de 5 s antes de iniciar o foco (desligada nos testes, que clicam direto em Iniciar; o teste fcd liga) */
 export async function open({w=1280,h=800,fresh=true,data=null,off=0,cd=false}={}){

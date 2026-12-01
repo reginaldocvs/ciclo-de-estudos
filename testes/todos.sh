@@ -2,6 +2,7 @@
 # Roda os testes do Ciclo de Estudos e resume: OK ou FALHA por teste. Uso: bash todos.sh <grupo 1|2|3|4>
 # Antes: o app servido em http://localhost:8765/ (na pasta do projeto: python -m http.server 8765) e `npm install` nesta pasta.
 cd "$(dirname "$0")"
+export NODE_OPTIONS="--import=./lint/dl.mjs ${NODE_OPTIONS:-}" # backups baixados pelos testes em saida/backups-teste, não na pasta Downloads
 O=saida
 F=dados/exemplo.json
 mkdir -p $O/reg $O/rvf $O/aci $O/shot
