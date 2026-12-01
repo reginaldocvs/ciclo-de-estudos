@@ -16,6 +16,7 @@ case "$1" in
    for t in noname pause onetab notetog tmd rvoff tvoff fixchk; do r $t node lint/$t.mjs dados $O/reg; done ;;
 3) r cyrv node lint/cyrv.mjs $O/reg; r blk node lint/blk.mjs $O/reg; r acitem node lint/acitem.mjs $O/aci 390; r bkac node lint/bkac.mjs
    for t in acoes1 acoes2 acoes3 acoes4 acoes5; do r $t node lint/$t.mjs 390; r ${t}D node lint/$t.mjs 1280; done # check final: ações que nenhum teste tocava
+   r qzbusca node lint/qzbusca.mjs 390; r qzbuscaD node lint/qzbusca.mjs 1280 # Marcar todas e Shift+clique (Excluir questões), Ctrl+F no bloco, quebras no comentário do professor
    r hist2 node lint/hist2.mjs dados/data-rv2.json "$O"; r rvtags node lint/rvtags.mjs dados/data-rv2.json "$O"
    for t in cicacert cicrvac cicnotopic regantes; do r $t node lint/$t.mjs $F "$O/x.png"; done
    r seldel node lint/seldel.mjs $F; r trvstart node lint/trvstart.mjs $F; r plnome node lint/plnome.mjs $F

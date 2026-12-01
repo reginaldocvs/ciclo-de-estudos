@@ -41,3 +41,4 @@ Cada bateria roda 3 testes ao mesmo tempo (`J=3`, o padrão; `J=1 bash todos.sh 
 - `ACTLOG=<pasta>` (com qualquer teste ou bateria): anota cada ação tocada de verdade, para a cobertura. Ex.: `ACTLOG=saida/acts bash todos.sh 3`.
 - `FKOFF=<ms>`: abre o app com o relógio adiantado (para testar sobre um estado com datas no futuro).
 - `lint/acoes1.mjs` a `acoes5.mjs` (bateria 3): as ações que nenhum teste tocava (editar ciclo, revisões e rodadas, calendário e anotações, plano/registro/cronômetro, Questões e backup).
+- `lint/qzbusca.mjs` (bateria 3, 390 e 1280): Excluir questões com Marcar todas (traço quando só algumas) e Shift+clique; Ctrl+F no bloco do Novo caderno (contagem, Enter/Shift+Enter, Esc, marca amarela alinhada); comentário do professor com uma linha por alternativa, sem mudar o texto guardado.
