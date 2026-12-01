@@ -44,6 +44,8 @@ await tabTo('rev');await ev(()=>{ui.rvt=null;render()});await tap('rvadj');await
 await ev(()=>{const e=document.querySelector('[data-act=rvsys][data-id=c]');e&&e.click()});await W(250);await ev(()=>{ui.rvadj=null;render()});
 ok(await ev(()=>cyOn()),'revisão por ciclos ligada');
 await tap('rvcalm');await W(250);
+/* o calendário abre no mês de hoje; os ciclos do rico.json são de outubro e novembro: vai ao mês do último dia de ciclo (o teste não depende da data) */
+await ev(()=>{const D=Object.keys(cyDays()).sort();if(D.length){ui.rcm=D[D.length-1].slice(0,7);render()}});await W(250);
 const cd=await ev(()=>{const D=cyDays();const k=Object.keys(D).find(d=>document.querySelector(`[data-act=rcday][data-id="${d}"]`));if(!k)return null;document.querySelector(`[data-act=rcday][data-id="${k}"]`).click();return k});await W(260);
 ok(cd&&await ev(()=>!!ui.rccy),'calendário: tocar num dia de ciclo escolhe o ciclo '+cd);
 ok(await has('rccyx'),'ciclo escolhido: limpar');await tap('rccyx');ok(await ev(()=>!ui.rccy),'limpar tira a escolha');
