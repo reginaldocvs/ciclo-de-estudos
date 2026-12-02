@@ -133,6 +133,8 @@ async function battery(cad,{fim,quit,fix,cont}){const r0=await recs(cad);
 /* ---------- simulado pela janela ---------- */
 async function simulado(day){await ev(()=>{tab='qz';ui.qcad=null;ui.qz=null;render()});await W(150);
  if(!await click('[data-act=qsim]',250)){ok(false,`dia ${day}: sem "+ Simulado"`);return null}
+ /* origem (desde 2026-12-02): às vezes só extraídas ou só criadas; o simulado montado tem de ter só essa */
+ const OR=rnd()<0.4&&await ev(()=>!!document.querySelector('[data-act=qsimor]'))?pick(['x','c']):'';if(OR)await click(`[data-act=qsimor][data-id=${OR}]`);
  const G=await ev(()=>[...document.querySelectorAll('.qsimdlg input[data-g]')].map(e=>({g:e.dataset.g,max:+(e.closest('.qsimr').querySelector('.qsimd').textContent.replace(/\D/g,''))})));
  for(const g of G){const n=ri(0,Math.min(4,g.max));if(n)await x.fill(`.qsimdlg input[data-g="${g.g}"]`,String(n))}
  await click(`[data-act=qsimpol][data-id=${pick(['rand','new','wrong'])}]`);await click(`[data-act=qsimord][data-id=${pick(['grp','mix'])}]`);
@@ -144,7 +146,8 @@ async function simulado(day){await ev(()=>{tab='qz';ui.qcad=null;ui.qz=null;rend
   if(!l){bad.push(g.nm+': sem linha');return}const m=l.match(/Cobre (\d+) dos/),x=m?+m[1]:+((l.match(/Cobre os (\d+)/)||[])[1]||(/Cobre o assunto/.test(l)?1:0));if(x!==nC)bad.push(`${g.nm}: o aviso diz ${x} capítulos, o simulado tem ${nC}`)});return bad},[sim,CV]);
   cb.forEach(e=>ok(false,`dia ${day}: simulado: ${e}`));if(!cb.length){nok++;COBV.sim++}}
  if(!sim){const tot=await ev(()=>($('qsimt')||{}).textContent||'');ok(/^0 /.test(tot),`dia ${day}: simulado não montado com ${tot}`);await click('[data-act=qsimx]');return null}
- const sq=await ev(s=>qLoad(s).qs.map(q=>({src:q.src,sd:q.sd})),sim);ok(sq.every(q=>q.src&&q.src.length===2&&q.sd),`dia ${day}: questões do simulado com origem e disciplina`);
+ const sq=await ev(s=>qLoad(s).qs.map(q=>({src:q.src,sd:q.sd,or:qOr(q)})),sim);ok(sq.every(q=>q.src&&q.src.length===2&&q.sd),`dia ${day}: questões do simulado com origem e disciplina`);
+ if(OR){const k=sq.filter(q=>q.or!==OR).length;ok(!k,`dia ${day}: simulado só com ${OR==='x'?'extraídas':'criadas'}`+(k?` (${k} da outra origem)`:''));if(!k)COBV.or=(COBV.or||0)+1}
  /* fazer: às vezes o tempo acaba */
  const r0=await recs(sim);await click(`[data-act=qall][data-id="${sim}"]`,300);
  ok(await ev(()=>!!(ui.qz&&ui.qz.fim)),`dia ${day}: simulado começa em "no fim" (ou na escolha lembrada)`);
@@ -255,6 +258,29 @@ async function edDay(day){const cad=pick([AV,AV2]);
  if(!await click(`[data-act=qfixset][data-id="${k}"]`,200)){ok(false,`dia ${day}: sem o botão do gabarito ${k}`);return}
  const G=await ev(([c,B,k])=>{const bad=[],q=qLoad(c).qs.find(x=>x.id===B.qid);if(qGab(q)!==k)bad.push('não corrigiu aqui');B.T.forEach(t=>t.ids.forEach(id=>{const x=(qLoad(t.c)||{qs:[]}).qs.find(y=>y.id===id);if(x&&(x.al?k in x.al:true)&&qGab(x)!==k)bad.push('a cópia ficou com o gabarito antigo')}));ui.qz=null;render();return bad},[cad,B,k]);
  ok(!G.length,`dia ${day}: gabarito corrigido aqui e nas cópias `+G.join(' | '));EDV.gb++}
+/* Ver questões (desde 2026-12-02): a cada 6 dias (dia 5, 11, …), num caderno com respostas, pelo Editar caderno: filtro de origem às vezes, Copiar as marcadas,
+   e o Gabarito pelo Editar questão aberto da lista (a última resposta é recalculada; a lista continua aberta) */
+const VQV={cp:0,gb:0};
+async function verDay(day){const cad=pick(C.cads);
+ await ev(c=>{ui.qz=null;ui.qeq=null;ui.qdx=null;tab='qz';ui.qcad=c;const m=qcM(c);ui.qed={id:c,nome:m.nome,ses:m.ses||''};render()},cad);await W(150);
+ if(!await click('#modal [data-act=qdxgo]',200)){ok(false,`dia ${day}: sem "Ver questões" no Editar caderno`);await ev(()=>{ui.qed=null;render()});return}
+ const OR=rnd()<0.5&&await ev(()=>!!document.querySelector('[data-act=qdxor]'))?pick(['x','c']):'';if(OR)await click(`[data-act=qdxor][data-id=${OR}]`,120);
+ const V=await ev(([c,OR])=>{const o=qLoad(c),L=[...document.querySelectorAll('#modal [data-qdx]')].map(e=>e.dataset.qdx);return {L,bad:L.filter(id=>OR&&qOr(o.qs.find(q=>q.id===id))!==OR).length}},[cad,OR]);
+ ok(V.L.length&&!V.bad,`dia ${day}: Ver questões${OR?' em '+(OR==='x'?'Extraídas':'Criadas'):''} mostra só essas`+(V.bad?` (${V.bad} de fora)`:''));
+ /* Copiar as marcadas */
+ const k=Math.min(V.L.length,ri(1,3));await ev(k=>{window.__cp=null;navigator.clipboard.writeText=t=>{window.__cp=t;return Promise.resolve()};[...document.querySelectorAll('#modal [data-qdx]')].slice(0,k).forEach(e=>e.click())},k);await W(100);await click('[data-act=qdxcp]',200);
+ const cp=await ev(k=>{const L=JSON.parse(window.__cp||'[]');return L.length===k&&L.map(q=>q.numero).join()===Array.from({length:k},(_,i)=>i+1).join()},k);ok(cp,`dia ${day}: Copiar leva as ${k} marcadas, numeradas de 1`);if(cp)VQV.cp++;
+ /* Gabarito pelo Editar questão, numa questão respondida que aparece na lista */
+ const qi=await ev(c=>{const A=(S.qa||{})[c]||{},L=[...document.querySelectorAll('#modal [data-act=qdxed]')].map(e=>e.dataset.id);return L.findIndex(id=>{const a=A[id];return a&&a.length&&a[a.length-1].r!=null})},cad);
+ if(qi<0){await ev(()=>{ui.qdx=null;ui.qed=null;render()});return}
+ await ev(i=>document.querySelectorAll('#modal [data-act=qdxed]')[i].click(),qi);await W(200);
+ const G0=await ev(()=>{const st=ui.qeq,q=qLoad(st.cad).qs.find(x=>x.id===st.id),g=qGab(q),O=[...document.querySelectorAll('.qgab input')].map(e=>e.value),nk=O.find(v=>v!==g);return {id:st.id,g,nk,on:(document.querySelector('.qgab label.on input')||{}).value}});
+ if(!G0.nk||G0.on!==G0.g){ok(false,`dia ${day}: Gabarito no Editar questão não mostra o atual `+JSON.stringify(G0));await ev(()=>{ui.qeq=ui.qdx=ui.qed=null;render()});return}
+ await ev(k=>{document.querySelector(`.qgab input[value="${k}"]`).click();document.querySelector('form[data-f=qeq]').requestSubmit()},G0.nk);await W(200);
+ const G=await ev(([c,G0])=>{const bad=[],q=qLoad(c).qs.find(x=>x.id===G0.id),A=S.qa[c][G0.id],L=A[A.length-1];if(qGab(q)!==G0.nk)bad.push('o gabarito não mudou');if(L.ok!==(L.r===G0.nk))bad.push('a última resposta não foi recalculada');if(!ui.qdx||ui.qeq)bad.push('não voltou à lista');
+  qEqTw(c,q).forEach(t=>t.ids.forEach(id=>{const x=(qLoad(t.c.id)||{qs:[]}).qs.find(y=>y.id===id);if(x&&(x.al?G0.nk in x.al:true)&&qGab(x)!==G0.nk)bad.push('a cópia ficou com o gabarito antigo')}));return bad},[cad,G0]);
+ ok(!G.length,`dia ${day}: Gabarito pelo Ver questões `+G.join(' | '));if(!G.length)VQV.gb++;
+ await ev(()=>{ui.qdx=null;ui.qed=null;ui.qedBack=null;render()})}
 let pend=null;
 for(let day=1;day<=ND_;day++){
  if(pend){const cont=rnd()<0.6,r=await battery(pend,{fim:true,cont});if(cont)ok(r.done&&r.dr===1,`dia ${day}: Continuar a bateria "no fim" e entregar registra uma linha `+JSON.stringify(r));else ok(await ev(c=>!(S.qzp||{})[c+'|cad'],pend),`dia ${day}: começar outra bateria descarta a não entregue`);pend=null}
@@ -267,6 +293,7 @@ for(let day=1;day<=ND_;day++){
  if(day%4===0)await delDay(day);
  if(day%5===0)await delRq(day);
  if(day%6===3)await edDay(day);
+ if(day%6===5)await verDay(day);
  await cobDay(day);
  await check(day);
  console.log(`dia ${day}: ok ${nok}, falhas ${bad}`);
@@ -285,5 +312,5 @@ if(process.env.IMPUI){
  console.log('importação pela tela vista: '+JSON.stringify(UIV));if(!UIV.imp||!UIV.add){bad++;console.log('FALHA a simulação não passou pela importação pela tela '+JSON.stringify(UIV))}
 }
 const fin=await ev(()=>({cad:qcL().length,sim:qcL().filter(c=>c.sim).length,resp:Object.values(S.qa||{}).reduce((a,o)=>a+Object.values(o).reduce((b,L)=>b+L.length,0),0),linhas:Object.values(S.qh||{}).reduce((a,L)=>a+L.length,0)}));
-console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));console.log('excluir questão visto: '+JSON.stringify(DLV));console.log('corrigir nas cópias visto: '+JSON.stringify(EDV));console.log('cobertura e destaque vistos: '+JSON.stringify(COBV));if(ND_>=6&&(COBV.dv<ND_||COBV.agora<ND_||COBV.hl<ND_||!COBV.sim)){bad++;console.log('FALHA a simulação não passou pela cobertura e destaque '+JSON.stringify(COBV))}if(ND_>=10&&(!EDV.ed||!EDV.un||!EDV.gb)){bad++;console.log('FALHA a simulação não passou por corrigir nas cópias '+JSON.stringify(EDV))}if(ND_>=10&&(!DLV.del||!DLV.tw||!DLV.undo||!DLV.rq)){bad++;console.log('FALHA a simulação não passou por excluir, desfazer e o caderno da revisão '+JSON.stringify(DLV))}if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
+console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));console.log('excluir questão visto: '+JSON.stringify(DLV));console.log('corrigir nas cópias visto: '+JSON.stringify(EDV));console.log('cobertura e destaque vistos: '+JSON.stringify(COBV));console.log('Ver questões visto: '+JSON.stringify(VQV));if(ND_>=6&&(COBV.dv<ND_||COBV.agora<ND_||COBV.hl<ND_||!COBV.sim)){bad++;console.log('FALHA a simulação não passou pela cobertura e destaque '+JSON.stringify(COBV))}if(ND_>=10&&(!EDV.ed||!EDV.un||!EDV.gb)){bad++;console.log('FALHA a simulação não passou por corrigir nas cópias '+JSON.stringify(EDV))}if(ND_>=10&&(!DLV.del||!DLV.tw||!DLV.undo||!DLV.rq)){bad++;console.log('FALHA a simulação não passou por excluir, desfazer e o caderno da revisão '+JSON.stringify(DLV))}if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
 await p.screenshot({path:'saida/simqz-'+w+'.png',fullPage:true});await b.close();process.exit(bad?1:0);

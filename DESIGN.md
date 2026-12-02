@@ -360,6 +360,18 @@ Logo embaixo do número que escolhe quantas questões entram (Quantas entram, Qu
 ### Trecho destacado
 O trecho marcado no texto da questão (`[[ ]]`) aparece sublinhado e em negrito, na cor do texto ao redor, nunca em cor de destaque nem marca-texto (a Uma Linha Grifada continua só na tabela do Ciclo).
 
+### Filtro de origem
+Quando há questões extraídas e criadas juntas, uma escolha "Todas · Extraídas · Criadas" (os mesmos botões de escolha das janelas), sempre começando em Todas: no caderno, na linha do Resolver tudo (no celular, desce para a linha de baixo, sem contagem nos botões; o número ao lado do Resolver acompanha); no Montar simulado, como a linha "Origem"; no Ver questões, acima da lista; no caderno de erros, como mais um filtro de lista. Com uma origem só, nada aparece.
+
+### Ver questões
+A lista do caderno no Editar caderno. Cada linha tem a caixa de marcar com o número (área própria) e o texto como botão, que abre Editar a questão por cima; a linha cinza traz o assunto e, em Todas, a origem. O pé tem só "Copiar (N)" e "Excluir (N)" (no caderno de erros e no simulado, "Tirar daqui (N)"), desligados sem marca. Marcar todas marca só o que aparece; trocar o filtro desmarca o que sai da vista.
+
+### O que a questão é, depois de responder
+No Resolver, a linha cinza de cima mostra só o assunto antes da resposta. Depois, mostra também o nível (com maiúscula) e, quando a bateria mistura as duas, "Extraída" ou "Criada", separados por " · ". Nada disso aparece antes, para não influenciar a leitura.
+
+### Gabarito em Editar a questão
+Logo depois das alternativas, os botões de escolha com as letras da tela (Certo · Errado, ou A–E na ordem em que aparecem); corrigido por você, uma frase cinza diz o que o arquivo trazia.
+
 ### Tira de progresso do Resolver
 Até 80 questões, um traço por questão, na cor da resposta, e cada traço leva à questão. Com mais, uma barra fina; tocar nela abre logo abaixo a grade dos números (botões de 36px de altura, cor da resposta em fundo claro, a atual contornada e em negrito), com altura limitada e rolagem por dentro, aberta já na atual.
 

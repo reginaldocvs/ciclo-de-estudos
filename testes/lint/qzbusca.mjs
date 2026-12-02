@@ -28,7 +28,7 @@ await (await box(2)).click();await p.keyboard.down('Shift');await (await box(9))
 ok(await sel()===8&&(await marks()).startsWith('0011111111')&&await cnt()===`8 de ${N} marcadas`,'Shift+clique marca da 3 à 10 '+await marks());
 await (await box(5)).click();await p.keyboard.down('Shift');await (await box(7)).click();await p.keyboard.up('Shift');await W(200);
 ok(await sel()===5&&(await marks()).startsWith('0011100011'),'Shift+clique desmarca da 6 à 8 '+await marks());
-ok(new RegExp('Excluir 5 questões').test(await ev(()=>document.querySelector('#modal [data-act=qdxok]').textContent)),'o botão acompanha: "Excluir 5 questões"');
+ok((await ev(()=>document.querySelector('#modal [data-act=qdxok]').textContent)).includes('Excluir (5)'),'o botão acompanha: "Excluir (5)"');
 await ev(()=>{ui.qdx=null;ui.qed=null;ui.qedBack=null;render()});await W(200);
 /* ===== Procurar no bloco (Ctrl+F) */
 await ev(j=>{const s=actives()[0];ui.qimp={subj:s.of||s.id,cad:null,ses:'',nome:'Teste',txt:j};render()},J);await W(350);

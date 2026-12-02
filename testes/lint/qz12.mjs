@@ -24,17 +24,16 @@ ok(P.qs[1].g===null,'gabarito null: entra sem gabarito (pendente)');
 /* caderno e resolver */
 const cad=await ev(j=>{const s=actives()[0],id=uid(),P=qPrev({txt:j});qcL().push({id,subj:s.of||s.id,nome:'Caderno 1.2',n:P.qs.length,ce:2,me:2,d:today()});qSave(id,{qs:P.qs});const o=qLoad(id);ui.qz={cad:id,ids:o.qs.map(q=>q.id),i:0,res:{},fix:false};save();render();return id},JSON.stringify(J));await W(300);
 const scr=()=>ev(()=>{const d=document.querySelector('.qzd');return {meta:(d.querySelector('.qzmeta')||{}).innerText||'',nvb:!!d.querySelector('[data-act=qnv]'),fb:(d.querySelector('.qzfb:not(.qzpf)')||{}).innerText||'',pf:!!d.querySelector('.qzpf'),pfo:!!d.querySelector('.qzpft'),pft:(d.querySelector('.qzpft')||{}).innerText||'',flag:!!d.querySelector('.qzflag')}});
-let r=await scr();ok(r.nvb&&!/médio/.test(r.meta)&&!r.pf,'antes de responder: "Nível" escondido e sem comentário do professor '+JSON.stringify(r));
-await x.act('qnv');r=await scr();ok(/médio/.test(r.meta)&&!r.nvb,'tocar em "Nível" mostra "médio" '+JSON.stringify(r.meta));
-await ev(()=>qAns('C'));await W(300);r=await scr();
+let r=await scr();ok(!r.nvb&&!/médio/i.test(r.meta)&&!r.pf,'antes de responder: sem o nível (nem botão) e sem comentário do professor '+JSON.stringify(r));
+await ev(()=>qAns('C'));await W(300);r=await scr();ok(/Médio/.test(r.meta),'respondida: o nível aparece ("Médio") '+JSON.stringify(r.meta));
 ok(/Você acertou/.test(r.fb)&&r.pf&&!r.pfo,'respondida: o cartão "Comentário do professor" aparece recolhido '+JSON.stringify(r));
 await x.act('qprof');r=await scr();ok(r.pfo&&r.pft==='Gabarito: Certo.\nA crase ocorre…\nSegunda linha.','aberto: o texto inteiro, com as quebras de linha '+JSON.stringify(r.pft));
 /* a 2: sem gabarito */
-await ev(()=>{ui.qz.i=1;render()});await W(200);r=await scr();ok(r.nvb,'outra questão: o nível começa escondido de novo');
+await ev(()=>{ui.qz.i=1;render()});await W(200);r=await scr();ok(!r.nvb&&!/difícil/i.test(r.meta),'outra questão: antes de responder, sem o nível');
 await ev(()=>qAns('E'));await W(300);r=await scr();
 const qa=await ev(c=>{const o=qLoad(c);return ((S.qa||{})[c]||{})[o.qs[1].id]||null},cad);
 ok(/Sem gabarito no arquivo/.test(r.fb)&&/Você marcou Errado/.test(r.fb)&&!qa&&r.flag,'sem gabarito: "Sem gabarito no arquivo", não conta nos acertos e a bandeira está à mão '+JSON.stringify({fb:r.fb,qa}));
-ok(/difícil/.test(r.meta),'respondida: o nível aparece sozinho '+JSON.stringify(r.meta));
+ok(/Difícil/.test(r.meta),'respondida: o nível aparece sozinho '+JSON.stringify(r.meta));
 await p.screenshot({path:`saida/qz12-pend-${w}.png`});
 ok(r.pfo&&/professor da 2/.test(r.pft),'o comentário do professor continua aberto nas seguintes');
 await x.act('qfix');await W(150);await x.act('qfixset','E');await W(300);

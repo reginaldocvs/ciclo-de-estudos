@@ -73,12 +73,12 @@ await ev(()=>doUndo());await W(250);
 ok(await ev(u=>!!qcM(u)&&qLoad(u).qs.length===1,U),'Desfazer volta o caderno com a questão');
 /* 5 Excluir questões pelo Editar caderno */
 await ev(c=>{ui.qz=null;ui.qeq=null;tab='qz';ui.qcad=c;const m=qcM(c);ui.qed={id:c,nome:m.nome,ses:m.ses||''};render()},D.cid);await W(300);
-ok(await ev(()=>!!document.querySelector('#modal [data-act=qdxgo]')),'Editar caderno tem "Excluir questões"');
+ok(await ev(()=>!!document.querySelector('#modal [data-act=qdxgo]')),'Editar caderno tem "Ver questões"');
 await ev(()=>{document.querySelector('#modal [name=qen]').value='Titularidade (editado)';document.querySelector('[data-act=qdxgo]').click()});await W(300);
 r=await ev(()=>({t:(document.querySelector('#modal .chead h2')||{}).textContent,n:document.querySelectorAll('#modal [data-qdx]').length,dis:document.querySelector('[data-act=qdxok]').disabled,back:!!document.querySelector('#modal .cback[data-act=qdxback]')}));
-ok(r.t==='Excluir questões'&&r.n===6&&r.dis&&r.back,'lista de marcar com todas as questões; Excluir desligado sem marca; ← volta '+JSON.stringify(r));
+ok(r.t==='Ver questões'&&r.n===6&&r.dis&&r.back,'lista de marcar com todas as questões; Excluir desligado sem marca; ← volta '+JSON.stringify(r));
 await ev(()=>{const L=[...document.querySelectorAll('[data-qdx]')];[0,1].forEach(i=>{L[i].checked=true;L[i].dispatchEvent(new Event('change',{bubbles:true}))})});await W(150);
-ok(await ev(()=>document.querySelector('[data-act=qdxok]').textContent==='Excluir 2 questões'),'o botão diz "Excluir 2 questões"');
+ok(await ev(()=>document.querySelector('[data-act=qdxok]').textContent==='Excluir (2)'),'o botão diz "Excluir (2)"');
 await ev(()=>{[...document.querySelectorAll('[data-qdx]')].forEach(e=>{if(!e.checked){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}})});await W(150);
 r=await ev(()=>({b:document.querySelector('[data-act=qdxok]').textContent,red:document.querySelector('[data-act=qdxok]').classList.contains('bad'),w:/caderno também será excluído/.test(document.querySelector('.qdxft').textContent)}));
 ok(r.b==='Excluir questões e caderno'&&r.red&&r.w,'com todas marcadas: "Excluir questões e caderno", com o aviso '+JSON.stringify(r));
@@ -90,9 +90,11 @@ ok(r.nome==='Titularidade (editado)','o nome digitado no Editar caderno não se 
 /* Esc e Cancelar voltam */
 await ev(()=>document.querySelector('[data-act=qdxgo]').click());await W(250);await p.keyboard.press('Escape');await W(250);
 ok(await ev(()=>!!document.querySelector('#modal [data-f=qed]')&&!ui.qdx),'Esc na lista volta ao Editar caderno');
-/* caderno de erros e simulado não têm a lista */
+/* no simulado, a lista tem Tirar daqui no lugar de Excluir */
 await ev(s=>{ui.qed={id:s,nome:'',ses:''};render()},E.sim);await W(250);
-ok(await ev(()=>!document.querySelector('#modal [data-act=qdxgo]')),'simulado: sem "Excluir questões" no Editar caderno');
+await ev(()=>document.querySelector('#modal [data-act=qdxgo]').click());await W(250);
+ok(await ev(()=>!!document.querySelector('#modal [data-act=qdxout]')&&!document.querySelector('#modal [data-act=qdxok]')),'simulado: Ver questões com "Tirar daqui", sem Excluir');
+await ev(()=>{ui.qdx=null;ui.qed=null;render()});
 ok(await ev(()=>document.documentElement.scrollWidth<=innerWidth),'sem rolagem para o lado');
 ok(!errs.length,'sem erros de script '+errs.join(' | '));
 await b.close();process.exit(bad?1:0);
