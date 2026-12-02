@@ -354,6 +354,15 @@ Nas marcas de revisão, só o que pede ação se destaca: "atrasada" em tom de a
 ### Avisos
 O aviso de baixo (ação concluída, Desfazer, Revisar) usa a largura do próprio texto, até a largura da tela menos 32px; o texto quebra em no máximo duas linhas e o botão nunca quebra.
 
+### Linha de cobertura
+Logo embaixo do número que escolhe quantas questões entram (Quantas entram, Quantas resolver agora, Montar simulado), uma frase só, no tamanho do texto de apoio: cinza quando cobre todos os capítulos ("Cobre os 4 capítulos e 6 dos 7 assuntos."), vermelha quando algum fica de fora, com até três nomes e "e mais N". Informa; não bloqueia o Salvar.
+
+### Trecho destacado
+O trecho marcado no texto da questão (`[[ ]]`) aparece sublinhado e em negrito, na cor do texto ao redor, nunca em cor de destaque nem marca-texto (a Uma Linha Grifada continua só na tabela do Ciclo).
+
+### Tira de progresso do Resolver
+Até 80 questões, um traço por questão, na cor da resposta, e cada traço leva à questão. Com mais, uma barra fina; tocar nela abre logo abaixo a grade dos números (botões de 36px de altura, cor da resposta em fundo claro, a atual contornada e em negrito), com altura limitada e rolagem por dentro, aberta já na atual.
+
 ### Marcador do caderno de erros
 Botão de ícone redondo ao lado da bandeira, na linha da questão, só depois de responder: marcador vazado para guardar, preenchido quando a questão está no caderno de erros (guardada ou automática). Tocar de novo tira.
 
