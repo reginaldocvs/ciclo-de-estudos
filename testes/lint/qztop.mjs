@@ -38,7 +38,7 @@ r=await ev(()=>[...document.querySelectorAll('.qzgh')].map(e=>e.textContent));ok
 r=await ev(()=>({g:document.querySelectorAll('.qzg').length,q:document.querySelectorAll('.qzcad .qzq').length}));ok(r.g===2&&r.q===0,'dois tópicos: os grupos começam recolhidos '+JSON.stringify(r));
 r=await ev(()=>{const t=document.querySelector('.qzgt'),c=getComputedStyle(t);return {bg:c.backgroundColor,over:document.documentElement.scrollWidth>innerWidth}});ok(r.bg==='rgba(0, 0, 0, 0)'&&!r.over,'título do grupo sem fundo e a página sem rolagem lateral '+JSON.stringify(r));
 await ev(()=>document.querySelector('[data-act=qgtog]').click());await W(150);r=await ev(()=>({q:document.querySelectorAll('.qzcad .qzq').length,more:!!document.querySelector('.qzg [data-act=pgmore]'),exp:document.querySelector('[data-act=qgtog]').getAttribute('aria-expanded')}));
-ok(r.q===6&&r.more&&r.exp==='true','tocar no tópico: abre com 6 questões e o Mostrar mais dele '+JSON.stringify(r));
+ok(r.q===30&&!r.more&&r.exp==='true','tocar no tópico: abre com todas as 30 questões, sem Mostrar mais (02/12) '+JSON.stringify(r));
 await ev(()=>document.querySelector('[data-act=qgtog]').click());await W(150);ok(await ev(()=>document.querySelectorAll('.qzcad .qzq').length===0),'tocar de novo: recolhe');
 r=await ev(()=>document.querySelector('.qzrr .qzrrn .mut').textContent);ok(/\(10 \+ 12\)/.test(r),'Revisões: a parte mostra a divisão por tópico '+JSON.stringify(r));
 /* sessão 2: janela com um bloco por tópico */

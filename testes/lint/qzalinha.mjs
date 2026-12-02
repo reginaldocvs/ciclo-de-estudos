@@ -1,7 +1,7 @@
 /* Dois consertos da aba Questões (01/12):
    - Ctrl+F no bloco do Novo caderno: a marca amarela fica na linha certa mesmo com linhas longas que quebram (texto_base com \n),
      tela com zoom (1,5) e depois de esticar a caixa. Mede com a própria caixa: um clone dela com o texto até a ocorrência diz em que altura ela está.
-   - Lista do caderno agrupada por tópico: "Mostrar mais" abre mais 6 (a chave do grupo tem ":" e o clique cortava o nome no ":").
+   - Lista do caderno: todas as questões, sem Mostrar mais (02/12), com grupos e com um assunto só; o pgCut das outras listas troca ":" por "_" na chave (o clique cortava no ":").
    Uso: node lint/qzalinha.mjs [largura=1100] [zoom=1.5] */
 import {open,mk,W} from './lib.mjs';import fs from 'fs';
 const w=+(process.argv[2]||1100),z=+(process.argv[3]||1.5);let bad=0;const ok=(c,m)=>{console.log((c?'OK    ':'FALHA ')+m);if(!c)bad++};
@@ -26,14 +26,13 @@ let r=await conf();ok(r&&r.linhaCaixa===r.linhaMarca,'depois de esticar a caixa 
 await p.setViewport({width:w-170,height:600,deviceScaleFactor:z});await W(500);await ev(()=>{const ta=document.querySelector('#modal .qzta');ta.scrollTop=ta.scrollTop});await W(200);
 r=await conf();ok(r&&r.linhaCaixa===r.linhaMarca&&Math.abs(r.alt[0]-r.alt[1])<2,'janela mais estreita: a camada se refaz '+JSON.stringify(r));
 await p.setViewport({width:w,height:600,deviceScaleFactor:z});await ev(()=>{ui.qimp=null;render()});await W(300);
-/* ===== "Mostrar mais" dentro do grupo de tópico */
+/* ===== lista do caderno: tudo, sem Mostrar mais (02/12), com grupos e com um assunto só; a chave com ":" continua certa no pgCut das outras listas */
 const cad=await ev(j=>{const s=actives()[0],id=uid(),P=qPrev({txt:j});qcL().push({id,subj:s.of||s.id,nome:'Grupos',n:P.qs.length,ce:P.ce,me:P.me,d:today()});qSave(id,{qs:P.qs});tab='qz';ui.qcad=id;save();render();return id},J);await W(300);
 await ev(()=>{const t=[...document.querySelectorAll('[data-act=qgtog]')].find(e=>/Forma/.test(e.textContent));t.click()});await W(300);
-const n0=await ev(()=>document.querySelectorAll('.qzq').length);
-await ev(()=>document.querySelector('[data-act=pgmore]').click());await W(300);
-const n1=await ev(()=>document.querySelectorAll('.qzq').length);
-ok(n0===6&&n1===12,`Mostrar mais no grupo: ${n0} → ${n1}`);
-await ev(()=>document.querySelector('[data-act=pgless]').click());await W(300);
-ok(await ev(()=>document.querySelectorAll('.qzq').length)===6,'Mostrar menos volta a 6');
+ok(await ev(()=>document.querySelectorAll('.qzq').length===20&&!document.querySelector('.qzcad [data-act=pgmore]')),'grupo aberto: as 20 questões, sem Mostrar mais');
+const J1=JSON.stringify(Q.map(q=>({...q,topico:'Assunto único'})));
+await ev(j=>{const s=actives()[0],id=uid(),P=qPrev({txt:j});qcL().push({id,subj:s.of||s.id,nome:'Um assunto',n:P.qs.length,ce:P.ce,me:P.me,d:today()});qSave(id,{qs:P.qs});ui.qcad=id;save();render()},J1);await W(300);
+ok(await ev(()=>document.querySelectorAll('.qzq').length===60&&!document.querySelector('.qzcad [data-act=pgmore]')),'um assunto só: as 60 questões, sem Mostrar mais');
+ok(await ev(()=>{const r=pgCut('rq-a:b',[...Array(9)].map((_,i)=>String(i)));return r.shown.length===6&&/data-id="rq-a_b"/.test(r.more)}),'pgCut: chave com ":" vira "_" (outras listas)');
 ok(!errs.length,'sem erros no console '+errs.join(' | '));
 await b.close();process.exit(bad?1:0);
