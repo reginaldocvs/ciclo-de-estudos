@@ -141,7 +141,7 @@ async function simulado(day){await ev(()=>{tab='qz';ui.qcad=null;ui.qz=null;rend
  const before=await ev(()=>qcL().filter(c=>c.sim).length);await ev(()=>document.querySelector('[data-f=qsim]').requestSubmit());await W(350);
  const sim=await ev(n=>qcL().filter(c=>c.sim).length>n?ui.qcad:null,before);
  if(sim){const cb=await ev(([s,CV])=>{const bad=[];CV.G.forEach(g=>{if(g.g===QAV)return;const Q=qLoad(s).qs.filter(q=>q.ss===g.g);if(!Q.length)return;const nC=new Set(Q.map(q=>qTk(qTpSp(q.tp)[0]))).size,l=CV.L.find(t=>t.startsWith(g.nm+':'));
-  if(!l){bad.push(g.nm+': sem linha');return}const m=l.match(/Cobre (\d+) dos/),x=m?+m[1]:+((l.match(/Cobre os (\d+)/)||[])[1]||(/Cobre o capítulo/.test(l)?1:0));if(x!==nC)bad.push(`${g.nm}: o aviso diz ${x} capítulos, o simulado tem ${nC}`)});return bad},[sim,CV]);
+  if(!l){bad.push(g.nm+': sem linha');return}const m=l.match(/Cobre (\d+) dos/),x=m?+m[1]:+((l.match(/Cobre os (\d+)/)||[])[1]||(/Cobre o assunto/.test(l)?1:0));if(x!==nC)bad.push(`${g.nm}: o aviso diz ${x} capítulos, o simulado tem ${nC}`)});return bad},[sim,CV]);
   cb.forEach(e=>ok(false,`dia ${day}: simulado: ${e}`));if(!cb.length){nok++;COBV.sim++}}
  if(!sim){const tot=await ev(()=>($('qsimt')||{}).textContent||'');ok(/^0 /.test(tot),`dia ${day}: simulado não montado com ${tot}`);await click('[data-act=qsimx]');return null}
  const sq=await ev(s=>qLoad(s).qs.map(q=>({src:q.src,sd:q.sd})),sim);ok(sq.every(q=>q.src&&q.src.length===2&&q.sd),`dia ${day}: questões do simulado com origem e disciplina`);
@@ -221,8 +221,8 @@ async function cobDay(day){
   if(Q.length!==n)bad.push(`entram ${Q.length}, pedido ${n}`);if(cQ.size!==Math.min(n,C.size))bad.push(`cobre ${cQ.size} capítulos com ${n}`);
   C.forEach(k=>{const all=o.qs.filter(q=>cap(q)===k),got=Q.filter(q=>cap(q)===k),nA=new Set(all.map(ass)).size;if(new Set(got.map(ass)).size!==Math.min(got.length,nA))bad.push(`${k}: ${got.length} sem alternar os assuntos`)});
   const t=(qCovHtml(c,'q').match(/>([^<]*)</)||[])[1]||'';
-  if(cQ.size<C.size){if(!t.startsWith(`Cobre ${cQ.size} dos ${C.size} capítulos.`))bad.push('aviso: '+t)}
-  else{const nA=new Set(Q.map(ass)).size;if(nA<A.size){if(!t.startsWith(`Cobre os ${C.size} capítulos e ${nA} dos ${A.size} assuntos.`))bad.push('aviso: '+t);const k=+((t.match(/pelo menos (\d+)/)||[])[1]||0),cov=j=>new Set([...qBal(o.qs,j,c+'q')].map(id=>ass(o.qs.find(q=>q.id===id)))).size;if(!k||cov(k)<A.size||cov(k-1)>=A.size)bad.push(`"pelo menos ${k}" não é o menor`)}else if(t!==`Cobre os ${C.size} capítulos e os ${A.size} assuntos.`)bad.push('aviso: '+t)}
+  if(cQ.size<C.size){if(!t.startsWith(`Cobre ${cQ.size} dos ${C.size} assuntos.`))bad.push('aviso: '+t)}
+  else{const nA=new Set(Q.map(ass)).size;if(nA<A.size){if(!t.startsWith(`Cobre os ${C.size} assuntos e ${nA} dos ${A.size} subassuntos.`))bad.push('aviso: '+t);const k=+((t.match(/pelo menos (\d+)/)||[])[1]||0),cov=j=>new Set([...qBal(o.qs,j,c+'q')].map(id=>ass(o.qs.find(q=>q.id===id)))).size;if(!k||cov(k)<A.size||cov(k-1)>=A.size)bad.push(`"pelo menos ${k}" não é o menor`)}else if(t!==`Cobre os ${C.size} assuntos e os ${A.size} subassuntos.`)bad.push('aviso: '+t)}
   return bad},[CAP,n]);
  R.forEach(e=>ok(false,`dia ${day}: Quantas entram ${n}: ${e}`));if(!R.length){nok++;COBV.dv++}
  /* Quantas resolver agora + uma bateria curta no caderno (as respostas mudam a prioridade do sorteio) */

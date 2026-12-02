@@ -355,7 +355,7 @@ Nas marcas de revisão, só o que pede ação se destaca: "atrasada" em tom de a
 O aviso de baixo (ação concluída, Desfazer, Revisar) usa a largura do próprio texto, até a largura da tela menos 32px; o texto quebra em no máximo duas linhas e o botão nunca quebra.
 
 ### Linha de cobertura
-Logo embaixo do número que escolhe quantas questões entram (Quantas entram, Quantas resolver agora, Montar simulado), uma frase só, no tamanho do texto de apoio: cinza quando cobre todos os capítulos ("Cobre os 4 capítulos e 6 dos 7 assuntos."), vermelha quando algum fica de fora, com até três nomes e "e mais N". Informa; não bloqueia o Salvar.
+Logo embaixo do número que escolhe quantas questões entram (Quantas entram, Quantas resolver agora, Montar simulado), uma frase só, no tamanho do texto de apoio: cinza quando cobre todos os assuntos ("Cobre os 4 assuntos e 6 dos 7 subassuntos."), vermelha quando algum assunto fica de fora, com até três nomes e "e mais N". Informa; não bloqueia o Salvar.
 
 ### Trecho destacado
 O trecho marcado no texto da questão (`[[ ]]`) aparece sublinhado e em negrito, na cor do texto ao redor, nunca em cor de destaque nem marca-texto (a Uma Linha Grifada continua só na tabela do Ciclo).
