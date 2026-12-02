@@ -32,6 +32,11 @@ const AV=await ev(j=>{const id=uid(),P=qPrev({txt:j});qcL().push({id,subj:QAV,no
 const cads=[...C.cads,AV];
 /* o mesmo JSON do avulso colado de novo (para o "Excluir lá também") */
 const AV2=await ev(j=>{const id=uid(),P=qPrev({txt:j});qcL().push({id,subj:QAV,nome:'Avulso repetido',n:P.qs.length,ce:0,me:0,d:today()});qSave(id,{qs:P.qs});save();return id},avJ);
+/* caderno com "capítulo - assunto" e trechos destacados [[ ]] (desde 2026-12-01), para o conferente da cobertura e do destaque (cobDay) */
+const capJ=JSON.stringify(Array.from({length:24},(_,i)=>{const ci=i<12?0:i<18?1:i<21?2:3,c=['Formação de palavras','Pronome','Verbo','Crase'][ci],a=[['Sufixal','Prefixal','Parassintética'][i%3],['Pessoal','Relativo'][i%2],'',''][ci];
+ return {numero:i+1,disciplina:'X',topico:a?c+' - '+a:c,tipo:'CE',enunciado:`Cap ${i+1}: no trecho “o [[termo${i+1}]] destacado”, o termo é substantivo.`,gabarito:pick(['C','E'])}}));
+const CAP=await ev(j=>{const s=qSubs()[0],id=uid(),P=qPrev({txt:j});qcL().push({id,subj:s.id,nome:'Sim capítulos',n:P.qs.length,ce:P.ce,me:P.me,d:today()});qSave(id,{qs:P.qs});save();return id},capJ);
+const COBV={dv:0,agora:0,sim:0,hl:0};
 /* IMPUI=1 (check final): um caderno pela janela Novo caderno, colando um bloco com os erros típicos do Gemini; depois Acrescentar com "+ Outro bloco" */
 const UIV={imp:0,add:0};
 if(process.env.IMPUI){
@@ -132,8 +137,12 @@ async function simulado(day){await ev(()=>{tab='qz';ui.qcad=null;ui.qz=null;rend
  for(const g of G){const n=ri(0,Math.min(4,g.max));if(n)await x.fill(`.qsimdlg input[data-g="${g.g}"]`,String(n))}
  await click(`[data-act=qsimpol][data-id=${pick(['rand','new','wrong'])}]`);await click(`[data-act=qsimord][data-id=${pick(['grp','mix'])}]`);
  const tl=rnd()<0.5;if(tl)await x.fill('.qsimdlg [name=qstl]','1');
+ const CV=await ev(()=>({L:[...document.querySelectorAll('.qsimcv')].map(e=>e.textContent),G:qSimGroups().map(g=>({g:g.g,nm:g.nm}))})); /* aviso de cobertura por disciplina (desde 2026-12-01) */
  const before=await ev(()=>qcL().filter(c=>c.sim).length);await ev(()=>document.querySelector('[data-f=qsim]').requestSubmit());await W(350);
  const sim=await ev(n=>qcL().filter(c=>c.sim).length>n?ui.qcad:null,before);
+ if(sim){const cb=await ev(([s,CV])=>{const bad=[];CV.G.forEach(g=>{if(g.g===QAV)return;const Q=qLoad(s).qs.filter(q=>q.ss===g.g);if(!Q.length)return;const nC=new Set(Q.map(q=>qTk(qTpSp(q.tp)[0]))).size,l=CV.L.find(t=>t.startsWith(g.nm+':'));
+  if(!l){bad.push(g.nm+': sem linha');return}const m=l.match(/Cobre (\d+) dos/),x=m?+m[1]:+((l.match(/Cobre os (\d+)/)||[])[1]||(/Cobre o capítulo/.test(l)?1:0));if(x!==nC)bad.push(`${g.nm}: o aviso diz ${x} capítulos, o simulado tem ${nC}`)});return bad},[sim,CV]);
+  cb.forEach(e=>ok(false,`dia ${day}: simulado: ${e}`));if(!cb.length){nok++;COBV.sim++}}
  if(!sim){const tot=await ev(()=>($('qsimt')||{}).textContent||'');ok(/^0 /.test(tot),`dia ${day}: simulado não montado com ${tot}`);await click('[data-act=qsimx]');return null}
  const sq=await ev(s=>qLoad(s).qs.map(q=>({src:q.src,sd:q.sd})),sim);ok(sq.every(q=>q.src&&q.src.length===2&&q.sd),`dia ${day}: questões do simulado com origem e disciplina`);
  /* fazer: às vezes o tempo acaba */
@@ -200,6 +209,31 @@ async function delDay(day){const tw=day===4||rnd()<0.5,c=tw?pick([AV,AV2]):pick(
 /* caderno ligado à revisão: exclui e desfaz; as partes voltam iguais */
 async function delRq(day){const pd0=await ev(c=>JSON.stringify(qcM(c).pd||{}),RQS.cad);await delOne(RQS.cad,{tw:false,undo:true,tag:`dia ${day} (caderno da revisão)`});
  const pd1=await ev(c=>JSON.stringify(qcM(c).pd||{}),RQS.cad);ok(pd0===pd1,`dia ${day}: Desfazer volta as partes da revisão iguais`);DLV.rq++}
+/* ---------- cobertura e destaque (desde 2026-12-01) ----------
+   Todo dia, no caderno "Sim capítulos" (4 capítulos, 7 assuntos, respostas acumulando pelas baterias de cobDay):
+   - Quantas entram (número sorteado): as que entram cobrem min(n, 4) capítulos e, em cada capítulo, alternam os assuntos; a linha de cobertura diz o mesmo;
+     o "pelo menos N" para todos os assuntos é o menor N (com N−1 não cobre);
+   - Quantas resolver agora (número sorteado): o Resolver pega as mesmas que o aviso conta (qnPick), e o aviso diz a contagem delas;
+   - destaque: a questão aberta mostra o trecho em .qzdq e nenhum "[[" na tela; a lista do caderno sem colchetes. */
+async function cobDay(day){
+ const n=ri(1,24),R=await ev(([c,n])=>{const m=qcM(c),o=qLoad(c),bad=[],cap=q=>qTpSp(q.tp)[0],ass=q=>q.tp;m.dv={q:{t:n,k:'eq'}};delete m.pd;save();
+  const IN=new Set(qPartsOf(c,'q').flat()),Q=o.qs.filter(q=>IN.has(q.id)),C=new Set(o.qs.map(cap)),A=new Set(o.qs.map(ass)),cQ=new Set(Q.map(cap));
+  if(Q.length!==n)bad.push(`entram ${Q.length}, pedido ${n}`);if(cQ.size!==Math.min(n,C.size))bad.push(`cobre ${cQ.size} capítulos com ${n}`);
+  C.forEach(k=>{const all=o.qs.filter(q=>cap(q)===k),got=Q.filter(q=>cap(q)===k),nA=new Set(all.map(ass)).size;if(new Set(got.map(ass)).size!==Math.min(got.length,nA))bad.push(`${k}: ${got.length} sem alternar os assuntos`)});
+  const t=(qCovHtml(c,'q').match(/>([^<]*)</)||[])[1]||'';
+  if(cQ.size<C.size){if(!t.startsWith(`Cobre ${cQ.size} dos ${C.size} capítulos.`))bad.push('aviso: '+t)}
+  else{const nA=new Set(Q.map(ass)).size;if(nA<A.size){if(!t.startsWith(`Cobre os ${C.size} capítulos e ${nA} dos ${A.size} assuntos.`))bad.push('aviso: '+t);const k=+((t.match(/pelo menos (\d+)/)||[])[1]||0),cov=j=>new Set([...qBal(o.qs,j,c+'q')].map(id=>ass(o.qs.find(q=>q.id===id)))).size;if(!k||cov(k)<A.size||cov(k-1)>=A.size)bad.push(`"pelo menos ${k}" não é o menor`)}else if(t!==`Cobre os ${C.size} capítulos e os ${A.size} assuntos.`)bad.push('aviso: '+t)}
+  return bad},[CAP,n]);
+ R.forEach(e=>ok(false,`dia ${day}: Quantas entram ${n}: ${e}`));if(!R.length){nok++;COBV.dv++}
+ /* Quantas resolver agora + uma bateria curta no caderno (as respostas mudam a prioridade do sorteio) */
+ const v=ri(1,23),A2=await ev(([c,v])=>{const o=qLoad(c),ids=o.qs.map(q=>q.id),k=c+'|cad';qnNum(k,ids.length,0,0,'cad',ids);const pk=qnPick(c,ids,v),line=qnCov({k,kd:'cad',v}),t=(line.match(/>([^<]*)</)||[])[1]||'';
+  const want=qCovLine(pk.map(id=>o.qs.find(q=>q.id===id)),o.qs,' do caderno').t;S.qnow=S.qnow||{};S.qnow[k]=v;ui.qz=null;qzOpen({cad:c,ids,i:0,res:{},fix:false});const z=ui.qz,same=!!z&&z.ids.length===v&&pk.every(id=>z.ids.includes(id));return {t,want,same}},[CAP,v]);
+ ok(A2.t===A2.want&&A2.same,`dia ${day}: Quantas resolver agora ${v}: o aviso e o Resolver pegam as mesmas `+JSON.stringify(A2));if(A2.t===A2.want&&A2.same)COBV.agora++;
+ const H=await ev(()=>{const d=document.querySelector('.qzd');return {u:!!d.querySelector('.qzen .qzdq'),br:d.innerText.includes('[[')}});ok(H.u&&!H.br,`dia ${day}: questão com destaque, sem colchetes na tela `+JSON.stringify(H));if(H.u&&!H.br)COBV.hl++;
+ const na=ri(2,5);for(let i=0;i<na;i++){await answer();await W(60);await ev(()=>{const z=ui.qz;if(z&&z.i<z.ids.length-1){z.i++;render()}})}
+ await ev(c=>{ui.qz=null;delete (S.qnow||{})[c+'|cad'];delete (S.qzp||{})[c+'|cad'];tab='qz';ui.qcad=c;render()},CAP);await W(150);
+ ok(await ev(()=>{const t=document.querySelector('.qzcad')?.textContent||'';return !t.includes('[[')}),`dia ${day}: caderno "Sim capítulos" sem colchetes na tela`);
+ await ev(()=>{ui.qcad=null;render()})}
 /* ---------- os dias ---------- */
 /* Corrigir também em… e gabarito nas cópias: a cada 6 dias (dia 3 com a caixa marcada, dia 9 desmarcada, …), uma questão do avulso colado duas vezes */
 const EDV={ed:0,un:0,gb:0};
@@ -233,6 +267,7 @@ for(let day=1;day<=ND_;day++){
  if(day%4===0)await delDay(day);
  if(day%5===0)await delRq(day);
  if(day%6===3)await edDay(day);
+ await cobDay(day);
  await check(day);
  console.log(`dia ${day}: ok ${nok}, falhas ${bad}`);
  await adv(86400000);await ev(()=>render());await W(200)}
@@ -250,5 +285,5 @@ if(process.env.IMPUI){
  console.log('importação pela tela vista: '+JSON.stringify(UIV));if(!UIV.imp||!UIV.add){bad++;console.log('FALHA a simulação não passou pela importação pela tela '+JSON.stringify(UIV))}
 }
 const fin=await ev(()=>({cad:qcL().length,sim:qcL().filter(c=>c.sim).length,resp:Object.values(S.qa||{}).reduce((a,o)=>a+Object.values(o).reduce((b,L)=>b+L.length,0),0),linhas:Object.values(S.qh||{}).reduce((a,L)=>a+L.length,0)}));
-console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));console.log('excluir questão visto: '+JSON.stringify(DLV));console.log('corrigir nas cópias visto: '+JSON.stringify(EDV));if(ND_>=10&&(!EDV.ed||!EDV.un||!EDV.gb)){bad++;console.log('FALHA a simulação não passou por corrigir nas cópias '+JSON.stringify(EDV))}if(ND_>=10&&(!DLV.del||!DLV.tw||!DLV.undo||!DLV.rq)){bad++;console.log('FALHA a simulação não passou por excluir, desfazer e o caderno da revisão '+JSON.stringify(DLV))}if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
+console.log('fim: '+JSON.stringify(fin));console.log('revisão por questões vista: '+JSON.stringify(RQV));console.log('caderno de erros visto: '+JSON.stringify(ERV));console.log('excluir questão visto: '+JSON.stringify(DLV));console.log('corrigir nas cópias visto: '+JSON.stringify(EDV));console.log('cobertura e destaque vistos: '+JSON.stringify(COBV));if(ND_>=6&&(COBV.dv<ND_||COBV.agora<ND_||COBV.hl<ND_||!COBV.sim)){bad++;console.log('FALHA a simulação não passou pela cobertura e destaque '+JSON.stringify(COBV))}if(ND_>=10&&(!EDV.ed||!EDV.un||!EDV.gb)){bad++;console.log('FALHA a simulação não passou por corrigir nas cópias '+JSON.stringify(EDV))}if(ND_>=10&&(!DLV.del||!DLV.tw||!DLV.undo||!DLV.rq)){bad++;console.log('FALHA a simulação não passou por excluir, desfazer e o caderno da revisão '+JSON.stringify(DLV))}if(!ERV.auto||!ERV.out||!ERV.man){bad++;console.log('FALHA a simulação não passou por entrada automática, saída e marcador '+JSON.stringify(ERV))}if(!RQV.late||!RQV.ag){bad++;console.log('FALHA a simulação não passou por revisões "agora" e "atrasada" '+JSON.stringify(RQV))}console.log(bad?`FALHA ${bad} conferências falharam`:`OK    ${nok} conferências`);
 await p.screenshot({path:'saida/simqz-'+w+'.png',fullPage:true});await b.close();process.exit(bad?1:0);
