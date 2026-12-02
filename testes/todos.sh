@@ -18,6 +18,10 @@ case "$1" in
 3) r cyrv node lint/cyrv.mjs $O/reg; r blk node lint/blk.mjs $O/reg; r acitem node lint/acitem.mjs $O/aci 390; r bkac node lint/bkac.mjs
    for t in acoes1 acoes2 acoes3 acoes4 acoes5; do r $t node lint/$t.mjs 390; r ${t}D node lint/$t.mjs 1280; done # check final: ações que nenhum teste tocava
    r qzbusca node lint/qzbusca.mjs 390; r qzbuscaD node lint/qzbusca.mjs 1280 # Marcar todas e Shift+clique (Excluir questões), Ctrl+F no bloco, quebras no comentário do professor
+   r qzdestaque node lint/qzdestaque.mjs 390; r qzdestaqueD node lint/qzdestaque.mjs 1280 # trecho destacado [[ ]]: tela, prévia, listas, Editar a questão, Copiar JSON
+   r qzlongo node lint/qzlongo.mjs 390; r qzlongoD node lint/qzlongo.mjs 1280 # enunciado longo com o texto dentro: texto no quadro do texto base, pergunta embaixo (só na tela)
+   r qzalinha node lint/qzalinha.mjs 390 1; r qzalinhaZ node lint/qzalinha.mjs 1100 1.5 # Ctrl+F: marca amarela na linha certa (zoom, caixa esticada, janela mudou); Mostrar mais no grupo de tópico
+   r qzcobre node lint/qzcobre.mjs 390; r qzcobreD node lint/qzcobre.mjs 1280 # cobertura de capítulos e assuntos: Quantas entram, Quantas resolver agora, Montar simulado; rodízio de assuntos
    r hist2 node lint/hist2.mjs dados/data-rv2.json "$O"; r rvtags node lint/rvtags.mjs dados/data-rv2.json "$O"
    for t in cicacert cicrvac cicnotopic regantes; do r $t node lint/$t.mjs $F "$O/x.png"; done
    r seldel node lint/seldel.mjs $F; r trvstart node lint/trvstart.mjs $F; r plnome node lint/plnome.mjs $F
