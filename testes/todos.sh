@@ -23,6 +23,7 @@ case "$1" in
    r qzalinha node lint/qzalinha.mjs 390 1; r qzalinhaZ node lint/qzalinha.mjs 1100 1.5 # Ctrl+F: marca amarela na linha certa (zoom, caixa esticada, janela mudou); Mostrar mais no grupo de tópico
    r qzcobre node lint/qzcobre.mjs 390; r qzcobreD node lint/qzcobre.mjs 1280 # cobertura de capítulos e assuntos: Quantas entram, Quantas resolver agora, Montar simulado; rodízio de assuntos
    r qzgrade node lint/qzgrade.mjs 390; r qzgradeD node lint/qzgrade.mjs 1280 # mais de 80 questões: tocar na barra abre a grade dos números
+   r rqpainel node lint/rqpainel.mjs 1280; r rqpainelM node lint/rqpainel.mjs 390 # painel do Ciclo: Revisar com questões antes de Iniciar; marca de Reiniciar meta só vale com o registro existindo
    r hist2 node lint/hist2.mjs dados/data-rv2.json "$O"; r rvtags node lint/rvtags.mjs dados/data-rv2.json "$O"
    for t in cicacert cicrvac cicnotopic regantes; do r $t node lint/$t.mjs $F "$O/x.png"; done
    r seldel node lint/seldel.mjs $F; r trvstart node lint/trvstart.mjs $F; r plnome node lint/plnome.mjs $F
