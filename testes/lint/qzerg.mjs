@@ -1,6 +1,6 @@
 /* Caderno de erros por disciplina (um caderno só, visto por disciplina):
    - cada disciplina tem a linha, mesmo vazia; os Avulsos só com caderno avulso; o erro vai para onde está o caderno da questão (avulso → Avulsos);
-   - aberto por uma disciplina: só as dela, o Tópico vale direto (sem escolher a disciplina), a escolha de outra disciplina não esconde nada;
+   - aberto por uma disciplina: só as dela, sem o filtro Tópico (os grupos marcáveis fazem esse papel), a escolha de outra disciplina não esconde nada;
    - bateria não entregue, Desempenho e Zerar respostas de cada disciplina são só dela;
    - Montar simulado: Só do caderno de erros e a escolha de cadernos avulsos (a escolha só vale com a lista à vista);
    - consolidação sem a opção "Do caderno de erros".
@@ -18,12 +18,13 @@ await W(300);
 /* 1) as linhas */
 let r=await ev(G=>G.map(g=>{const e=document.querySelector(`[data-act=qerrgo][data-id="${g}"]`);return e?e.textContent.replace(/\s+/g,' ').trim():null}),[D.A,D.B,D.C,'_av']);
 ok(/4 questões/.test(r[0])&&/1 questão/.test(r[1])&&/nenhuma questão/.test(r[2])&&/2 questões/.test(r[3]),'linhas: A 4, B 1, C vazia, Avulsos 2 (o erro fica onde está o caderno) '+JSON.stringify(r));
-/* 2) A: Tópico direto; filtro de outra disciplina não esconde */
+/* 2) A: sem Tópico, grupo marcado; filtro de outra disciplina não esconde */
 await ev(()=>{qErr().f.s='zzz';qErr().f.t='nada';save()});await x.act('qerrgo',D.A);await W(300);
 r=await ev(()=>({n:+(document.querySelector('.qzsh .mut').textContent.replace(/\D/g,'')),lb:[...document.querySelectorAll('.qzef .lb')].map(e=>e.textContent),f:!!document.querySelector('.qzefn')}));
-ok(r.n===4&&r.lb.includes('Tópico')&&!r.lb.includes('Disciplina')&&!r.f,'A: as 4, Tópico sem escolher disciplina, sem Disciplina, filtros velhos ignorados '+JSON.stringify(r));
-await x.pick('qeft',await ev(()=>qTk('Tema Dois')));await W(200);r=await ev(()=>[document.querySelectorAll('.qzql .qzq').length,(document.querySelector('.qzefn')||{}).textContent||'']);ok(r[0]===2&&/2 de 4/.test(r[1]),'Tópico: Tema Dois → 2 de 4 '+JSON.stringify(r));
-await x.act('qefx');await W(200);
+ok(r.n===4&&!r.lb.includes('Tópico')&&!r.lb.includes('Disciplina')&&!r.f,'A: as 4, sem Tópico (são os grupos marcáveis) e sem Disciplina, filtros velhos ignorados '+JSON.stringify(r));
+await ev(()=>{const c=[...document.querySelectorAll('[data-qgk]')].find(e=>/Tema Dois/.test(e.getAttribute('aria-label')));c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))});await W(200);r=await ev(()=>[document.querySelector('.qzca .btn').textContent,document.querySelector('.qzca .qzqn').textContent.replace(/\s+/g,' ')]);ok(r[0]==='Resolver os marcados'&&/^2 questões/.test(r[1]),'grupo Tema Dois marcado: Resolver os marcados, 2 questões '+JSON.stringify(r));
+await x.act('qgsx');await W(150);
+
 /* 3) bateria não entregue (gabarito no fim) só na disciplina dela; Desempenho com a disciplina */
 await ev(()=>{S.qfim={cad:true};save()});await x.act('qall',await ev(()=>qErrM().id));await W(300);
 r=await ev(()=>({eg:ui.qz&&ui.qz.eg,k:ui.qz&&qzKey(ui.qz)}));ok(r.eg===D.A&&r.k.endsWith('|cad:'+D.A),'a bateria leva a disciplina na chave '+JSON.stringify(r));

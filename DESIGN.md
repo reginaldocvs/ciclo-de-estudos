@@ -381,6 +381,9 @@ Um bloco por disciplina (e os Avulsos), de abrir e fechar: o cabeçalho é a lin
 ### Linha do caderno de erros
 Primeira linha da lista de cada disciplina, sempre, mesmo vazia ("nenhuma questão"): o ícone do marcador fica pendurado na margem da esquerda, para o nome alinhar com os outros cadernos; à direita, o lápis na coluna dos lápis e um espaço vazio no lugar da lixeira, para os ícones ficarem em coluna. Aberto, o caderno mostra na linha de cima a bolinha e o nome da disciplina.
 
+### Grupos marcáveis do caderno
+Com 2 ou mais grupos na lista do caderno, cada cabeçalho de grupo começa com uma caixa de marcar (área de toque de 32×44, pendurada um pouco na margem para o nome alinhar com o título da seção), na linha do nome; depois vêm o nome, a contagem, a setinha e o ▶. A contagem mostra as certas (✓, cor do acerto) e as erradas (✗, vermelho) da última vez, cada uma só quando há: "4 · 1 ✓ · 1 ✗". Com algum marcado, o botão do alto vira **Resolver os marcados** e o número ao lado e o Só as erradas contam só os marcados; ao lado de "Questões (N)", à direita, "2 de 4 marcados" e o link **Desmarcar**. A marca não fica gravada: some ao sair do caderno. No caderno de erros, as caixas fazem o papel do filtro Tópico, que saiu.
+
 ### Escolher cadernos no Montar simulado
 Com dois ou mais cadernos avulsos, embaixo da linha Avulsos, uma linha de abrir e fechar ("Todos os cadernos" ou "2 de 3 cadernos", setinha à direita) abre a lista com caixa de marcar, nome e "N questões", do mais novo ao mais antigo.
 
