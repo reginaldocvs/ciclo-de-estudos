@@ -1208,7 +1208,7 @@ body{text-wrap:pretty}
 .qzern{display:inline-flex;align-items:center;gap:6px;min-width:0;font-weight:600;margin-left:-24px}.qzph{visibility:hidden}.qzern svg{flex:none;color:var(--mut)}
 .qzs .qzra{margin:0}
 .card.qzs{border-bottom:0}.card.qzs:not(:has(+.qzs)){border-bottom:1px solid var(--m-ov)}.qzs>.qzl .qzr:last-child{border-bottom:1px solid var(--m-ov)}.card.qzs:not(:has(+.qzs))>.qzl .qzr:last-child{border-bottom:0}
-@media (max-width:600px){.card.qzs{grid-template-columns:minmax(0,1fr) auto}.qzs::before{grid-row:1/3}.qzs>.qzh{min-height:0;padding-top:12px}.qzs>.qzsm{grid-column:1;grid-row:2;padding:0 0 12px 38px}.qzs>.qzadd{grid-column:2;grid-row:1/3}.qzs>.qzl{grid-row:3}.qzs .qzr{padding:8px 4px 8px 38px}.qzs .qzrb{flex-direction:column;align-items:flex-start;gap:2px}.qzs .qzr{align-items:flex-start}.qzs .qzra{margin-top:-8px}}
+@media (max-width:600px){.card.qzs{grid-template-columns:minmax(0,1fr) auto}.qzs::before{grid-row:1/3}.qzs>.qzh{min-height:0;padding-top:12px}.qzs>.qzsm{grid-column:1;grid-row:2;padding:0 0 12px;margin-left:38px} /* margem, não recuo: o sepFix pula textos com recuo interno */.qzs>.qzadd{grid-column:2;grid-row:1/3}.qzs>.qzl{grid-row:3}.qzs .qzr{padding:8px 4px 8px 38px}.qzs .qzrb{flex-direction:column;align-items:flex-start;gap:2px}.qzs .qzr{align-items:flex-start}.qzs .qzra{margin-top:-8px}}
 /* ===== Histórico no edital: dia em faixa, cada registro numa linha (disciplina | tópicos e aulas | tempo, tipo e acerto | ações) ===== */
 .hlist{container-type:inline-size;width:100%!important;max-width:none!important}
 @container (min-width:660px){
