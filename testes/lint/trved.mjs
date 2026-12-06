@@ -15,8 +15,8 @@ await ev(()=>{ui.hq='';render()});
 for(let i=0;i<10;i++){const has=await ev(id=>!!document.querySelector(`[data-act=trved][data-id="${id}"]`),id);if(has)break;await ev(()=>{const m=[...document.querySelectorAll('#hres [data-act]')].find(e=>/Mostrar mais/.test(e.textContent));m&&m.click()});await W(250)}
 ok(await ev(id=>!!document.querySelector(`[data-act=trved][data-id="${id}"]`),id),'Histórico: lápis na revisão por tópico');
 await ev(id=>document.querySelector(`[data-act=trved][data-id="${id}"]`).click(),id);await W(400);
-let r=await ev(()=>{const d=document.querySelector('.dlg[aria-label="Editar revisão"]');return d?{date:!d.querySelector('input[type=date]'),m:!!d.querySelector('[name=m]'),qa:d.querySelectorAll('input[name^=qa]').length,note:/A data não muda aqui/.test(d.textContent)}:null});
-ok(r&&r.date&&r.m&&r.qa>=1&&r.note,'janela Editar revisão: tempo e acertos, sem campo de data '+JSON.stringify(r));
+let r=await ev(()=>{const d=document.querySelector('.dlg[aria-label="Editar revisão"]');return d?{date:!d.querySelector('input[type=date]'),m:!!d.querySelector('[name=m]'),qa:d.querySelectorAll('input[name^=qa]').length,note:!/A data não muda aqui/.test(d.textContent)&&(d.querySelector('.mhinfo .infob')||{dataset:{}}).dataset.id==='trv'}:null});
+ok(r&&r.date&&r.m&&r.qa>=1&&r.note,'janela Editar revisão: tempo e acertos, sem campo de data; o aviso da data está no ⓘ da revisão por tópico '+JSON.stringify(r));
 await p.keyboard.press('Escape');await W(300);ok(await ev(()=>!ui.trved&&!document.querySelector('.dlg[aria-label="Editar revisão"]')),'Esc fecha');
 await ev(id=>document.querySelector(`[data-act=trved][data-id="${id}"]`).click(),id);await W(400);
 await ev(()=>document.querySelector('.ov[data-act=trvedx]').click());await W(300);ok(await ev(()=>!ui.trved&&!document.querySelector('.dlg[aria-label="Editar revisão"]')),'tocar fora fecha (check final)');

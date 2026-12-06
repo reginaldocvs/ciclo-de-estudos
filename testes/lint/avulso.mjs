@@ -22,7 +22,7 @@ const secs=()=>ev(()=>[...document.querySelectorAll('.card.qzs')].map(c=>({t:c.q
 let r=await secs();ok(r.length>1&&r[r.length-1].t==='Avulsos'&&/Simulados, provas e assuntos diversos/.test(r[r.length-1].sm),'seção "Avulsos" no fim enquanto vazia '+JSON.stringify(r.slice(-1)));
 await ev(()=>document.querySelector('.qzav [data-act=qnew]').click());await W(300);
 r=await ev(()=>({sel:document.querySelector('.sfb[data-id=qzs]').textContent,ses:!!document.querySelector('.sfb[data-id=qzse]'),hint:(document.querySelector('.qimpdlg .qzhint')||{}).textContent||''}));
-ok(/^Avulso/.test(r.sel)&&!r.ses&&/mesmo nome/.test(r.hint),'Novo caderno: "Avulso" escolhido, sem "Ligar à sessão", com a explicação '+JSON.stringify(r));
+ok(/^Avulso/.test(r.sel)&&!r.ses&&!r.hint,'Novo caderno: "Avulso" escolhido, sem "Ligar à sessão", sem texto de ajuda (está no ⓘ) '+JSON.stringify(r));
 await ev(t=>{const a=document.querySelector('[name=qj]');a.value=t;a.dispatchEvent(new Event('input',{bubbles:true}))},JSON.stringify(J));await W(300);
 await x.fill('[name=qn]','Simulado 1');await ev(()=>document.querySelector('[data-f=qimp]').requestSubmit());await W(400);
 const cid=await ev(()=>{const m=qcL().find(c=>c.nome==='Simulado 1');return m&&m.subj===QAV&&!m.ses&&ui.qcad===m.id?m.id:null});

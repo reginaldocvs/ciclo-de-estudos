@@ -27,7 +27,7 @@ const pick=c=>ev(c=>document.querySelector(`[data-act=qcpick][data-id$="|${c}"]`
 await pick(A.c1);
 const dlg=()=>ev(()=>({sel:(document.querySelector('.sfb[data-id=qzs]')||{}).textContent||'',nome:(document.querySelector('[name=qn]')||{}).value,box:(document.querySelector('.qcpbox')||{innerText:''}).innerText.replace(/\s+/g,' '),ta:!!document.querySelector('[name=qj]'),btn:(document.querySelector('[data-f=qimp] .rvcfa .btn:not(.g)')||{}).textContent,hint:[...document.querySelectorAll('[data-f=qimp] .qzhint')].map(e=>e.textContent).join(' | ')}));
 r=await dlg();
-ok(r.sel===A.dn&&r.nome==='Crase e regência'&&/Crase e regência/.test(r.box)&&!r.ta&&r.btn==='Copiar caderno'&&/começa sem respostas/.test(r.hint),'escolhido: mesma disciplina, nome do original, sem campo de JSON, botão "Copiar caderno" '+JSON.stringify(r));
+ok(r.sel===A.dn&&r.nome==='Crase e regência'&&/Crase e regência/.test(r.box)&&!r.ta&&r.btn==='Copiar caderno'&&!/começa sem respostas/.test(r.hint),'escolhido: mesma disciplina, nome do original, sem campo de JSON, botão "Copiar caderno" '+JSON.stringify(r));
 await p.screenshot({path:`saida/qcopia-${w}.png`});
 await ev(()=>document.querySelector('[data-f=qimp]').requestSubmit());await W(400);
 r=await ev(c1=>{const m=qcL().find(c=>c.from===c1);return m?{subj:m.subj,n:m.n,a:qSum(m.id).a,open:ui.qcad===m.id,ses:m.ses,nome:m.nome,diff:m.id!==c1}:null},A.c1);

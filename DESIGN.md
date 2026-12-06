@@ -291,6 +291,7 @@ Cantos pequenos e sóbrios, em três degraus por tamanho de peça: 4px nas peça
 - **Ação que apaga (rara):** link vermelho no pé da janela, depois dos botões, separado por uma linha fina, com uma frase cinza dizendo o que sai (ex.: Excluir questão). Quando apaga mais do que parece (a última questão leva o caderno; todas marcadas), o botão vira tonal vermelho e a confirmação aparece ali mesmo, sem outra janela. Sempre com Desfazer no aviso. Opção de alcance ("Excluir lá também") é caixa de marcar, desmarcada.
 
 ### Janela de ajuda (ⓘ)
+- **Onde fica:** toda explicação mora no ⓘ (desde 06/12), nunca dentro da janela nem como frase cinza embaixo do nome de uma chave. Na janela, o ⓘ fica no cabeçalho, entre o título e o X (`.mhinfo`); no cartão, no canto de cima (`.hasinfo`); numa seção, ao lado do título (`infoBtnI`). Ficam na tela os avisos de situação e de consequência, formatos de campo, resumos do que está ajustado, unidades ao lado dos números e textos de tela vazia.
 - **Largura:** até 640px no computador (texto em até 72ch); no celular, painel que sobe de baixo.
 - **Abertura:** a primeira frase em 1.0625rem, tinta.
 - **Títulos de seção:** 700, 1rem, tinta, em caixa normal; 20px acima e 6px abaixo. Ordem: Como funciona → seções próprias → Bom saber.
