@@ -1,6 +1,6 @@
 /* Caderno de erros:
    - entra pelo marcador (guardada) ou sozinha depois de errar N vezes (automática, padrão 2; os erros contam a partir do recurso);
-   - fica no topo dos Avulsos (só com questões), sem lixeira; cada questão diz de onde veio;
+   - uma linha em cada disciplina (no topo, sempre, sem lixeira), com as questões dos cadernos dela; os Avulsos sem caderno avulso não têm a linha; cada questão diz de onde veio;
    - a automática sai com K acertos seguidos (padrão 2), aqui ou na origem, com Desfazer no resultado; a guardada só sai pelo marcador;
    - o marcador tira também a automática (e zera a contagem dela);
    - filtros: disciplina, tópico, como entrou e nível; Resolver só as filtradas; Limpar filtros;
@@ -26,17 +26,18 @@ await run(D.ca,D.qa,['E','C','C','C'],[1]);
 let e=await E();ok(e.q[kA(0)]&&e.q[kA(0)].e===1&&!e.q[kA(0)].a,'1 erro: conta, mas ainda não entra '+JSON.stringify(e.q[kA(0)]));
 ok(e.q[kA(1)]&&e.q[kA(1)].m===1,'marcador: guardada no caderno de erros');
 await close();
-let r=await ev(()=>{const c=document.querySelector('.qzav .qzr');return c?{t:c.innerText.replace(/\s+/g,' '),del:!!c.querySelector('[data-act=qdel]')}:null});
-ok(r&&/^Caderno de erros/.test(r.t)&&/1 questão/.test(r.t)&&!r.del,'Avulsos: "Caderno de erros" no topo, 1 questão, sem lixeira '+JSON.stringify(r));
+let r=await ev(A=>{const row=g=>{const c=document.querySelector(`.qzs [data-act=qerrgo][data-id="${g}"]`);return c?{t:c.closest('.qzr').innerText.replace(/\s+/g,' '),del:!!c.closest('.qzr').querySelector('[data-act=qdel]'),top:c.closest('.qzr')===c.closest('.qzl').firstElementChild}:null};return {a:row(A[0]),b:row(A[1]),av:!!document.querySelector(`[data-act=qerrgo][data-id="${QAV}"]`)}},[D.A,D.B]);
+ok(r.a&&/^Caderno de erros/.test(r.a.t)&&/1 questão/.test(r.a.t)&&!r.a.del&&r.a.top,'disciplina A: "Caderno de erros" no topo, 1 questão, sem lixeira '+JSON.stringify(r.a));
+ok(r.b&&/nenhuma questão/.test(r.b.t),'disciplina B: a linha aparece mesmo vazia '+JSON.stringify(r.b));ok(!r.av,'Avulsos sem caderno avulso: sem a linha');
 /* 2) o 2º erro faz entrar sozinha */
 await run(D.ca,[D.qa[0]],['E']);await close();
 e=await E();ok(e.q[kA(0)].a===1&&e.q[kA(0)].e===2,'2º erro: entrou sozinha');
 const err=await ev(()=>qErrM().id);
 r=await ev(c=>qLoad(c).qs.map(q=>q.src.join('|')),err);ok(r.length===2&&r.includes(kA(0))&&r.includes(kA(1)),'o caderno tem as 2 (cópias com a origem) '+JSON.stringify(r));
 /* 3) abrir: filtros */
-await x.act('qopen',err);await W(300);
+await x.act('qerrgo',D.A);await W(300);
 r=await ev(()=>({h:document.querySelector('.qzcm').textContent,f:[...document.querySelectorAll('.qzef .lb')].map(e=>e.textContent),more:!!document.querySelector('[data-act=qmore]')}));
-ok(/^2\squestões/.test(r.h)&&r.f.join()==='Como entrou,Nível'&&!r.more,'tela: "2 questões", filtros Como entrou e Nível (uma disciplina só), sem Acrescentar '+JSON.stringify(r));
+ok(/ 2\squestões/.test(r.h)&&r.h.includes(D.An)&&r.f.join()==='Como entrou,Nível'&&!r.more,'tela: "2 questões", filtros Como entrou e Nível (uma disciplina só), sem Acrescentar '+JSON.stringify(r));
 await x.pick('qefw','a');await W(200);
 r=await ev(()=>({n:(document.querySelector('.qzefn')||{}).textContent||'',q:document.querySelectorAll('.qzql .qzq').length}));
 ok(/^1 de 2 questões com estes filtros/.test(r.n)&&r.q===1,'Como entrou: Automáticas → 1 de 2 '+JSON.stringify(r));
@@ -63,15 +64,15 @@ await run(D.cb,[D.qb[0]],['E']);await close();e=await E();ok(e.q[kB(0)].a===1&&e
 await run(D.cb,[D.qb[0]],['E'],[0]);await close();
 /* 7) lápis: entra com 1 erro → as que já têm 1 erro entram */
 await run(D.cb,[D.qb[1]],['E']);await close();
-await ev(()=>{ui.qcad=null;render()});await W(200);await x.act('qopen',err);await W(200);await x.act('qed',err);await W(300);
+await ev(()=>{ui.qcad=null;render()});await W(200);await x.act('qerrgo',D.A);await W(200);await x.act('qed',err);await W(300);
 r=await ev(()=>{const d=document.querySelector('[aria-label="Caderno de erros"]');return d?{nome:!!d.querySelector('[name=qen]'),sw:!!d.querySelector('[data-act=qerron]'),n:!!d.querySelector('.sfb[data-id=qerrn]'),k:!!d.querySelector('.sfb[data-id=qerrk]')}:null});
 ok(r&&!r.nome&&r.sw&&r.n&&r.k,'lápis: "Caderno de erros", sem nome, com entrada automática e os dois números '+JSON.stringify(r));
 await p.screenshot({path:`saida/qzerr-lapis-${w}.png`});
 await x.pick('qerrn','1');await W(200);e=await E();ok(e.n===1&&e.q[kB(1)]&&e.q[kB(1)].a===1,'Entra quando errar: 1 vez → a questão com 1 erro entrou');ok(!e.q[kB(0)].a,'a tirada à mão não volta só por mudar o número');
 await ev(()=>{ui.qed=null;render()});await W(200);
-r=await ev(()=>[...document.querySelectorAll('.qzef .lb')].map(e=>e.textContent));ok(r[0]==='Disciplina','com duas disciplinas, aparece o filtro Disciplina '+JSON.stringify(r));
-await x.pick('qefs',D.B);await W(200);ok(await ev(()=>document.querySelectorAll('.qzql .qzq').length===1),'Disciplina B: 1 questão');
-await x.act('qefx');await W(200);
+r=await ev(()=>[...document.querySelectorAll('.qzef .lb')].map(e=>e.textContent));ok(!r.includes('Disciplina'),'aberto pela disciplina A: sem o filtro Disciplina '+JSON.stringify(r));
+r=await ev(()=>document.querySelectorAll('.qzql .qzq').length);ok(r===2,'disciplina A: só as 2 dela '+r);
+await x.act('qback');await W(200);await x.act('qerrgo',D.B);await W(300);r=await ev(()=>[document.querySelectorAll('.qzql .qzq').length,document.querySelector('.qzcm').textContent]);ok(r[0]===1&&r[1].includes(D.Bn),'disciplina B: 1 questão, com o nome dela na linha de cima '+JSON.stringify(r));
 /* 8) Estatísticas: a resposta no caderno de erros conta uma vez só */
 r=await ev(()=>qAvRes(today(),today()).reduce((a,z)=>a+z.t,0));ok(r===0,'Estatísticas: o caderno de erros não conta como avulso (a resposta conta pela origem, aqui cadernos de disciplina) '+r);
 ok(!errs.length,'sem erros de script '+errs.slice(0,2).join(' | '));

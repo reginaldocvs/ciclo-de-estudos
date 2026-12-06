@@ -375,6 +375,12 @@ Logo depois das alternativas, os botões de escolha com as letras da tela (Certo
 ### Tira de progresso do Resolver
 Até 80 questões, um traço por questão, na cor da resposta, e cada traço leva à questão. Com mais, uma barra fina; tocar nela abre logo abaixo a grade dos números (botões de 36px de altura, cor da resposta em fundo claro, a atual contornada e em negrito), com altura limitada e rolagem por dentro, aberta já na atual.
 
+### Linha do caderno de erros
+Primeira linha da lista de cada disciplina, sempre, mesmo vazia ("nenhuma questão"): o ícone do marcador fica pendurado na margem da esquerda, para o nome alinhar com os outros cadernos; à direita, o lápis na coluna dos lápis e um espaço vazio no lugar da lixeira, para os ícones ficarem em coluna. Aberto, o caderno mostra na linha de cima a bolinha e o nome da disciplina.
+
+### Escolher cadernos no Montar simulado
+Com dois ou mais cadernos avulsos, embaixo da linha Avulsos, uma linha de abrir e fechar ("Todos os cadernos" ou "2 de 3 cadernos", setinha à direita) abre a lista com caixa de marcar, nome e "N questões", do mais novo ao mais antigo.
+
 ### Marcador do caderno de erros
 Botão de ícone redondo ao lado da bandeira, na linha da questão, só depois de responder: marcador vazado para guardar, preenchido quando a questão está no caderno de erros (guardada ou automática). Tocar de novo tira.
 
