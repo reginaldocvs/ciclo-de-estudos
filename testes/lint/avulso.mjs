@@ -18,7 +18,7 @@ const J=[{numero:1,disciplina:up(D.nm),topico:D.tp,tipo:'CE',enunciado:'Item 1 d
  {numero:3,disciplina:up(D.nm),topico:D.tp,tipo:'CE',enunciado:'Item 3 do simulado.',gabarito:'C'},
  {numero:4,disciplina:'Matéria Fora do Plano',topico:'Qualquer',tipo:'CE',enunciado:'Item 4 do simulado.',gabarito:'C'}];
 await toTab('qz');
-const secs=()=>ev(()=>[...document.querySelectorAll('.card.qzs')].map(c=>({t:c.querySelector('.qzh .snt').textContent,sm:c.querySelector('.qzsm').textContent,av:c.classList.contains('qzav')})));
+const secs=()=>ev(()=>[...document.querySelectorAll('.card.qzs')].map(c=>({t:c.querySelector('.qzh .snt').textContent,sm:(e=>e.children.length?[...e.children].map(z=>z.textContent).join(' · '):e.textContent)(c.querySelector('.qzsm')),av:c.classList.contains('qzav')})));
 let r=await secs();ok(r.length>1&&r[r.length-1].t==='Avulsos'&&/Simulados, provas e assuntos diversos/.test(r[r.length-1].sm),'seção "Avulsos" no fim enquanto vazia '+JSON.stringify(r.slice(-1)));
 await ev(()=>document.querySelector('.qzav [data-act=qnew]').click());await W(300);
 r=await ev(()=>({sel:document.querySelector('.sfb[data-id=qzs]').textContent,ses:!!document.querySelector('.sfb[data-id=qzse]'),hint:(document.querySelector('.qimpdlg .qzhint')||{}).textContent||''}));

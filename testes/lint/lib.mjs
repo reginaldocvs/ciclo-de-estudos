@@ -1,7 +1,9 @@
 import puppeteer from 'puppeteer-core';import './dl.mjs'; /* backups e outros downloads dos testes em saida/backups-teste */
 export const W=ms=>new Promise(r=>setTimeout(r,ms));
 /* cd: contagem de 5 s antes de iniciar o foco (desligada nos testes, que clicam direto em Iniciar; o teste fcd liga) */
-export async function open({w=1280,h=800,fresh=true,data=null,off=0,cd=false}={}){
+/* qzall: blocos da aba Questões todos abertos (ciclo-qzo "*"), para os testes acharem os cadernos; o teste dos blocos desliga */
+export async function open({w=1280,h=800,fresh=true,data=null,off=0,cd=false,qzall=true}={}){
+ if(qzall&&fresh)data={'ciclo-qzo':'{"*":1}',...(data||{})};
  const b=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,protocolTimeout:120000});
  const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push('pageerror: '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
  await p.evaluateOnNewDocument(()=>{const D=Date,off=()=>+(localStorage.getItem('__fkoff')||0);class F extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+off())}static now(){return D.now()+off()}};window.Date=F});

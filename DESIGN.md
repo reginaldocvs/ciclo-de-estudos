@@ -375,6 +375,9 @@ Logo depois das alternativas, os botões de escolha com as letras da tela (Certo
 ### Tira de progresso do Resolver
 Até 80 questões, um traço por questão, na cor da resposta, e cada traço leva à questão. Com mais, uma barra fina; tocar nela abre logo abaixo a grade dos números (botões de 36px de altura, cor da resposta em fundo claro, a atual contornada e em negrito), com altura limitada e rolagem por dentro, aberta já na atual.
 
+### Blocos da aba Questões
+Um bloco por disciplina (e os Avulsos), de abrir e fechar: o cabeçalho é a linha inteira (fundo da seção), com a bolinha, o nome, o acerto e a contagem em pedaços ("3 cadernos · 15 questões"; no celular, embaixo do nome) como um botão só; à direita, **+ Caderno** (e + Simulado nos Avulsos, um embaixo do outro no celular), que não abre o bloco, e a setinha cinza na ponta. Aberto, uma linha separa o cabeçalho da lista. A lista vem inteira, sem Mostrar mais (exceção à regra dos 6), do caderno mais novo ao mais antigo. Sem escolha, só o bloco da disciplina da vez vem aberto; a escolha fica lembrada no aparelho.
+
 ### Linha do caderno de erros
 Primeira linha da lista de cada disciplina, sempre, mesmo vazia ("nenhuma questão"): o ícone do marcador fica pendurado na margem da esquerda, para o nome alinhar com os outros cadernos; à direita, o lápis na coluna dos lápis e um espaço vazio no lugar da lixeira, para os ícones ficarem em coluna. Aberto, o caderno mostra na linha de cima a bolinha e o nome da disciplina.
 

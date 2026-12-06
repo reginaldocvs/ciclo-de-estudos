@@ -78,7 +78,7 @@ r=await ev(()=>({t:document.querySelector('.qzres').textContent,rest:(document.q
 await x.act('qrest');ok(await ev(()=>ui.qz.ids.length===3&&ui.qz.i===0&&!ui.qz.done),'"Resolver as que faltaram": só as 3');
 await x.act('qzx');
 /* 5. lista por disciplina */
-await x.act('qback');r=await ev(()=>{const c=document.querySelector('.qzs');return {tag:c.querySelector('.qzh .tag').textContent,row:c.querySelector('.qzr .tag').textContent,sm:c.querySelector('.qzsm').textContent}});ok(r.tag==='75%'&&r.row==='3/4 certas'&&/1 caderno · 4 questões/.test(r.sm),'lista: 75% na disciplina, "3/4 certas" no caderno '+JSON.stringify(r));
+await x.act('qback');r=await ev(()=>{const c=document.querySelector('.qzs');return {tag:c.querySelector('.qzh .tag').textContent,row:c.querySelector('.qzr .tag').textContent,sm:(e=>e.children.length?[...e.children].map(z=>z.textContent).join(' · '):e.textContent)(c.querySelector('.qzsm'))}});ok(r.tag==='75%'&&r.row==='3/4 certas'&&/1 caderno · 4 questões/.test(r.sm),'lista: 75% na disciplina, "3/4 certas" no caderno '+JSON.stringify(r));
 await p.screenshot({path:'saida/questoes-lista-'+w+'.png'});
 /* 6. renomear, excluir e Desfazer */
 r=await ev(id=>{const row=document.querySelector(`[data-act=qopen][data-id="${id}"]`).closest('.qzr'),n=row.querySelector('.qzrb>.snt').getBoundingClientRect(),e=row.querySelector('[data-act=qed]').getBoundingClientRect(),d=row.querySelector('[data-act=qdel]').getBoundingClientRect(),c=y=>(y.top+y.bottom)/2;return {tag:row.querySelector('.qzrm .tag').textContent,alin:Math.abs(c(n)-c(e))<3&&Math.abs(c(n)-c(d))<3,dentro:!document.querySelector('.qzcad')}},cid);
