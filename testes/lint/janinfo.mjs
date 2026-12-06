@@ -12,7 +12,7 @@ const J=[
  ['Editar caderno',"ui.qed={id:D.id,nome:'Aulas 01-02',ses:''}",'qed','Editar caderno',['ordem nova a cada vez','mudam de lugar a cada vez','Ver questões abre a lista','O caderno aparece nas revisões','Sem sessão, o caderno não entra']],
  ['Caderno de erros',"const m=qErrMk();ui.qerg=current().id;ui.qed={id:m.id,nome:'',ses:''}",'qerr','Caderno de erros',['erra várias vezes entram sozinhas','Para guardar ou tirar uma questão']],
  ['Novo caderno (Avulso)',"ui.qimp={subj:QAV}",'qimp','Novo caderno',['Para simulado, prova anterior']],
- ['Montar simulado',"ui.qcad=null;render();document.querySelector('[data-act=qsim]').click()",'qsim','Montar simulado',['Saem de todos os cadernos da disciplina']],
+ ['Banco de questões',"ui.qcad=null;render();document.querySelector('[data-act=qsim]').click()",'qsim','Banco de questões',['Saem de todos os cadernos da disciplina']],
  ['Ver questões',"ui.qcad=D.id;ui.qdx={id:D.id,sel:[]}",'qdx','Ver questões',['Toque numa questão para ver e editar']],
  ['Para refazer',"tab='rev';ui.redo=true",'redo','Para refazer',['Toque numa linha para abrir']],
  ['Revisão por questões (ajustes)',"tab='rev';ui.rqcfg=true",'rq','Revisão por questões',['Cada sessão de uma disciplina é revisada mais tarde','Mudar vale a partir da próxima sessão']],

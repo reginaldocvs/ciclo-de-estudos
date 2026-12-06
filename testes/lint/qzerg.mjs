@@ -44,11 +44,11 @@ const zb=r.filter(z=>z[0]===D.B),zo=r.filter(z=>z[0]!==D.B);ok(zb.every(z=>!z[1]
 await ev(()=>{ui.qed=null;ui.ask=null;render()});
 /* 4) simulado */
 await ev(()=>{ui.qcad=null;render()});await x.act('qsim');await W(300);
-r=await ev(()=>[...document.querySelectorAll('.qsimr')].map(e=>e.textContent.replace(/\s+/g,' ').trim()));ok(r.some(t=>/Avulsos.*de 8/.test(t))&&await ev(()=>!!document.querySelector('.qsimavt')),'simulado: Avulsos de 8, com a linha dos cadernos '+JSON.stringify(r));
-await x.act('qsimavo');await ev(v=>document.querySelector(`[data-act=qsimax][data-id="${v}"]`).click(),D.v1);await W(200);
-r=await ev(()=>[document.querySelector('.qsimavt').textContent,[...document.querySelectorAll('.qsimr')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' / ')]);ok(/1 de 2 cadernos/.test(r[0])&&/Avulsos\s*de 4/.test(r[1]),'desmarcar Prova 1: 1 de 2, Avulsos de 4 '+JSON.stringify(r));
+r=await ev(()=>[...document.querySelectorAll('.qsimr')].map(e=>e.textContent.replace(/\s+/g,' ').trim()));ok(r.some(t=>/Avulsos.*de 8/.test(t))&&await ev(()=>!!document.querySelector('.qsimavt[data-id=_av]')),'simulado: Avulsos de 8, com a linha dos cadernos '+JSON.stringify(r));
+await x.act('qsimavo','_av');await ev(v=>document.querySelector(`[data-act=qsimax][data-id="${v}"]`).click(),D.v1);await W(200);
+r=await ev(()=>[document.querySelector('.qsimavt[data-id=_av]').textContent,[...document.querySelectorAll('.qsimr')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' / ')]);ok(/1 de 2 cadernos/.test(r[0])&&/Avulsos\s*de 4/.test(r[1]),'desmarcar Prova 1: 1 de 2, Avulsos de 4 '+JSON.stringify(r));
 await x.act('qsimer');await W(200);
-r=await ev(()=>[[...document.querySelectorAll('.qsimr')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' / '),!!document.querySelector('.qsimavt')]);
+r=await ev(()=>[[...document.querySelectorAll('.qsimr')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' / '),!!document.querySelector('.qsimavt[data-id=_av]')]);
 ok(/de 4/.test(r[0])&&/Avulsos\s*de 2/.test(r[0])&&!r[1],'Só do caderno de erros: só Prova 1 tem erros, a lista some e a escolha deixa de valer (Avulsos de 2) '+JSON.stringify(r));
 await ev(()=>{document.querySelectorAll('[name=qsn]').forEach(e=>{e.value='9';e.dispatchEvent(new Event('input',{bubbles:true}))})});await ev(()=>document.querySelector('.qsimdlg form').requestSubmit());await W(300);
 r=await ev(()=>{const m=qcL().find(c=>c.sim),E=qErr().q;return qLoad(m.id).qs.map(q=>qErrIn(E[q.src.join('|')]))});ok(r.length===7&&r.every(Boolean),'simulado montado só com as do caderno de erros (4 A + 1 B + 2 Avulsos) '+r.length);
