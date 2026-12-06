@@ -47,7 +47,7 @@ await x.act('qefx');r=await ev(e=>qCadQs(e).length,D.err);ok(r===6,'Limpar filtr
 await ev(a=>{ui.qcad=a;const m=qcM(a);ui.qed={id:a,nome:m.nome,ses:''};render()},D.a);await W(250);
 r=await ev(()=>({cp:!!document.querySelector('#modal [data-act=qcopy]'),v:(document.querySelector('#modal [data-act=qdxgo]')||{}).textContent}));ok(!r.cp&&r.v==='Ver questões','Editar caderno: "Ver questões", sem Copiar JSON '+JSON.stringify(r));
 await x.act('qdxgo');await W(250);
-const ver=()=>ev(()=>({t:(document.querySelector('#modal .chead h2')||{}).textContent,n:document.querySelectorAll('#modal [data-qdx]').length,c:(document.querySelector('.qdxc')||{}).textContent,b:[...document.querySelectorAll('.qdxic button')].map(e=>e.getAttribute('aria-label')).join(','),sub:[...document.querySelectorAll('.qdxt .mut')].slice(0,3).map(e=>e.textContent).join('|')}));
+const ver=()=>ev(()=>({t:(document.querySelector('#modal .chead h2')||{}).textContent,n:document.querySelectorAll('#modal [data-qdx]').length,c:(document.querySelector('.qdxc')||{}).textContent,b:[...document.querySelectorAll('.qdxic button')].map(e=>e.getAttribute('aria-label')).join(','),sub:[...document.querySelectorAll('.qdxt .qdxtm')].slice(0,3).map(e=>[...e.children].map(c=>c.textContent).join(' · ')).join('|')}));
 r=await ver();ok(r.t==='Ver questões'&&r.n===12&&r.c==='0 de 12 marcadas'&&r.b==='','Ver questões: 12, nada marcado, sem os ícones '+JSON.stringify(r));
 ok(r.sub==='Fonologia · Extraída|Acentuação · Criada|Sintaxe · Criada','em Todas, a linha cinza mostra o assunto e a origem '+r.sub);
 await x.act('qdxor','c');r=await ver();ok(r.n===8&&r.c==='0 de 8 marcadas'&&!/Criada|Extraída/.test(r.sub),'Criadas: 8, sem a origem na linha cinza '+JSON.stringify(r));
