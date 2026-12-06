@@ -29,7 +29,7 @@ for(const w of ws){
  await ev(()=>document.querySelector('[data-act=qdxgo]').scrollIntoView({block:'center'}));await W(500);await shot('#modal .dlg','4-editar');
  await x.act('qdxgo');await W(500);await shot('#modal .dlg','6-ver');
  await x.act('qdxor','c');await ev(()=>{const L=[...document.querySelectorAll('#modal [data-qdx]')].slice(0,2);L.forEach(c=>c.click())});
- const n6=await ev(()=>[document.querySelector('.qdxc').textContent,[...document.querySelectorAll('.qdxft button')].map(b=>b.textContent).join(' / ')]);console.log('ver',JSON.stringify(n6));
+ const n6=await ev(()=>[document.querySelector('.qdxc').textContent,[...document.querySelectorAll('.qdxic button')].map(b=>b.getAttribute('aria-label')).join(' / ')]);console.log('ver',JSON.stringify(n6));
  await ev(()=>{const d=document.querySelector('#modal .dlg');d.scrollTop=d.scrollHeight});await W(300);await shot('#modal .dlg','7-criadas');
  await ev(()=>document.querySelector('[data-act=qdxed]').click());await W(900);await top('8-editar-questao');
  /* gabarito pelo Editar questão: a última resposta (C, errada com gabarito E) vira acerto; a questão guarda gf */
@@ -49,7 +49,7 @@ for(const w of ws){
  await top('5-erros');
  await ev(()=>{const m=qErrM();ui.qed={id:m.id,nome:m.nome,ses:''};render()});await W(250);await x.act('qdxgo');await W(300);
  await ev(()=>{[...document.querySelectorAll('#modal [data-qdx]')].slice(0,2).forEach(c=>c.click());const d=document.querySelector('#modal .dlg');d.scrollTop=d.scrollHeight});await W(400);await shot('#modal .dlg','9-erros-ver');
- const n9=await ev(()=>[...document.querySelectorAll('.qdxft button')].map(b=>b.textContent).join(' / '));console.log('erros',n9);
+ const n9=await ev(()=>[...document.querySelectorAll('.qdxic button')].map(b=>b.getAttribute('aria-label')).join(' / '));console.log('erros',n9);
  await x.act('qdxout');const r9=await ev(()=>[qLoad(qErrM().id).qs.length,(document.querySelector('#undo')||document.querySelector('.toast')||{}).textContent]);console.log('tirar',JSON.stringify(r9));
  const ow=await ev(()=>document.documentElement.scrollWidth>innerWidth);if(ow){console.log('FALHA rolagem para o lado '+w);bad++}
  if(errs.length){console.log('FALHA',errs.join(' | '));bad++}

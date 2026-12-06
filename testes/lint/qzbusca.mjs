@@ -17,7 +17,7 @@ const N=14,cnt=()=>ev(()=>document.querySelector('#modal .qdxc').textContent),se
 ok(await ev(()=>!!document.querySelector('#modal [data-qdxall]'))&&await cnt()===`0 de ${N} marcadas`,'Excluir questões: "Marcar todas" com "0 de 14 marcadas"');
 await ev(()=>document.querySelector('#modal [data-qdxall]').click());await W(200);
 ok(await sel()===N&&await cnt()===`${N} de ${N} marcadas`&&!/0/.test(await marks()),'Marcar todas marca as 14');
-ok(/Excluir questões e caderno/.test(await ev(()=>document.querySelector('#modal [data-act=qdxok]').textContent)),'com todas marcadas, o botão avisa que o caderno sai junto');
+ok(/Excluir as 14 marcadas e o caderno/.test(await ev(()=>document.querySelector('#modal [data-act=qdxok]').getAttribute('aria-label'))),'com todas marcadas, o ícone avisa que o caderno sai junto');
 await ev(()=>document.querySelector('#modal [data-qdxall]').click());await W(200);ok(await sel()===0&&await cnt()===`0 de ${N} marcadas`,'tocar de novo desmarca todas');
 await ev(()=>document.querySelectorAll('#modal [data-qdx]')[1].click());await W(150);
 ok(await ev(()=>{const a=document.querySelector('#modal [data-qdxall]');return !a.checked&&a.indeterminate}),'com só algumas marcadas, a caixa fica com traço');
@@ -28,7 +28,7 @@ await (await box(2)).click();await p.keyboard.down('Shift');await (await box(9))
 ok(await sel()===8&&(await marks()).startsWith('0011111111')&&await cnt()===`8 de ${N} marcadas`,'Shift+clique marca da 3 à 10 '+await marks());
 await (await box(5)).click();await p.keyboard.down('Shift');await (await box(7)).click();await p.keyboard.up('Shift');await W(200);
 ok(await sel()===5&&(await marks()).startsWith('0011100011'),'Shift+clique desmarca da 6 à 8 '+await marks());
-ok((await ev(()=>document.querySelector('#modal [data-act=qdxok]').textContent)).includes('Excluir (5)'),'o botão acompanha: "Excluir (5)"');
+ok((await ev(()=>document.querySelector('#modal [data-act=qdxok]').getAttribute('aria-label')))==='Excluir as 5 marcadas','o ícone acompanha: "Excluir as 5 marcadas"');
 await ev(()=>{ui.qdx=null;ui.qed=null;ui.qedBack=null;render()});await W(200);
 /* ===== Procurar no bloco (Ctrl+F) */
 await ev(j=>{const s=actives()[0];ui.qimp={subj:s.of||s.id,cad:null,ses:'',nome:'Teste',txt:j};render()},J);await W(350);

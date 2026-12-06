@@ -75,13 +75,13 @@ ok(await ev(u=>!!qcM(u)&&qLoad(u).qs.length===1,U),'Desfazer volta o caderno com
 await ev(c=>{ui.qz=null;ui.qeq=null;tab='qz';ui.qcad=c;const m=qcM(c);ui.qed={id:c,nome:m.nome,ses:m.ses||''};render()},D.cid);await W(300);
 ok(await ev(()=>!!document.querySelector('#modal [data-act=qdxgo]')),'Editar caderno tem "Ver questões"');
 await ev(()=>{document.querySelector('#modal [name=qen]').value='Titularidade (editado)';document.querySelector('[data-act=qdxgo]').click()});await W(300);
-r=await ev(()=>({t:(document.querySelector('#modal .chead h2')||{}).textContent,n:document.querySelectorAll('#modal [data-qdx]').length,dis:document.querySelector('[data-act=qdxok]').disabled,back:!!document.querySelector('#modal .cback[data-act=qdxback]')}));
-ok(r.t==='Ver questões'&&r.n===6&&r.dis&&r.back,'lista de marcar com todas as questões; Excluir desligado sem marca; ← volta '+JSON.stringify(r));
+r=await ev(()=>({t:(document.querySelector('#modal .chead h2')||{}).textContent,n:document.querySelectorAll('#modal [data-qdx]').length,dis:!document.querySelector('[data-act=qdxok]')&&!document.querySelector('.qdxic button'),back:!!document.querySelector('#modal .cback[data-act=qdxback]')}));
+ok(r.t==='Ver questões'&&r.n===6&&r.dis&&r.back,'lista de marcar com todas as questões; sem marca, sem os ícones; ← volta '+JSON.stringify(r));
 await ev(()=>{const L=[...document.querySelectorAll('[data-qdx]')];[0,1].forEach(i=>{L[i].checked=true;L[i].dispatchEvent(new Event('change',{bubbles:true}))})});await W(150);
-ok(await ev(()=>document.querySelector('[data-act=qdxok]').textContent==='Excluir (2)'),'o botão diz "Excluir (2)"');
+ok(await ev(()=>document.querySelector('[data-act=qdxok]').getAttribute('aria-label')==='Excluir as 2 marcadas'&&document.querySelector('[data-act=qdxcp]').getAttribute('aria-label')==='Copiar as 2 marcadas'),'os ícones dizem "Copiar as 2 marcadas" e "Excluir as 2 marcadas"');
 await ev(()=>{[...document.querySelectorAll('[data-qdx]')].forEach(e=>{if(!e.checked){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}})});await W(150);
-r=await ev(()=>({b:document.querySelector('[data-act=qdxok]').textContent,red:document.querySelector('[data-act=qdxok]').classList.contains('bad'),w:/caderno também será excluído/.test(document.querySelector('.qdxft').textContent)}));
-ok(r.b==='Excluir questões e caderno'&&r.red&&r.w,'com todas marcadas: "Excluir questões e caderno", com o aviso '+JSON.stringify(r));
+r=await ev(()=>({b:document.querySelector('[data-act=qdxok]').getAttribute('aria-label'),red:document.querySelector('[data-act=qdxok]').classList.contains('bad'),w:/caderno também será excluído/.test(document.querySelector('.qdxft').textContent)}));
+ok(r.b==='Excluir as 6 marcadas e o caderno'&&r.red&&r.w,'com todas marcadas: lixeira vermelha "Excluir as 6 marcadas e o caderno", com o aviso '+JSON.stringify(r));
 await ev(()=>{[...document.querySelectorAll('[data-qdx]')].forEach((e,i)=>{if(i>1){e.checked=false;e.dispatchEvent(new Event('change',{bubbles:true}))}})});await W(150);
 await ev(()=>document.querySelector('[data-act=qdxok]').click());await W(350);
 r=await ev(c=>({n:qLoad(c).qs.length,qed:!!document.querySelector('#modal [data-f=qed]'),nome:(document.querySelector('#modal [name=qen]')||{}).value,t:(document.querySelector('#modal [data-f=qed]')||{}).textContent||'',toast:(document.querySelector('#undo')||{}).textContent||''}),D.cid);
@@ -92,8 +92,8 @@ await ev(()=>document.querySelector('[data-act=qdxgo]').click());await W(250);aw
 ok(await ev(()=>!!document.querySelector('#modal [data-f=qed]')&&!ui.qdx),'Esc na lista volta ao Editar caderno');
 /* no simulado, a lista tem Tirar daqui no lugar de Excluir */
 await ev(s=>{ui.qed={id:s,nome:'',ses:''};render()},E.sim);await W(250);
-await ev(()=>document.querySelector('#modal [data-act=qdxgo]').click());await W(250);
-ok(await ev(()=>!!document.querySelector('#modal [data-act=qdxout]')&&!document.querySelector('#modal [data-act=qdxok]')),'simulado: Ver questões com "Tirar daqui", sem Excluir');
+await ev(()=>document.querySelector('#modal [data-act=qdxgo]').click());await W(250);await ev(()=>document.querySelector('#modal [data-qdx]').click());await W(150);
+ok(await ev(()=>!!document.querySelector('#modal [data-act=qdxout]')&&!document.querySelector('#modal [data-act=qdxok]')),'simulado: com uma marcada, ícone de tirar, sem Excluir');
 await ev(()=>{ui.qdx=null;ui.qed=null;render()});
 ok(await ev(()=>document.documentElement.scrollWidth<=innerWidth),'sem rolagem para o lado');
 ok(!errs.length,'sem erros de script '+errs.join(' | '));

@@ -3,7 +3,7 @@
    - Montar simulado: linha Origem; "de N" e o simulado montado só com a origem escolhida;
    - caderno de erros: filtro Origem;
    - Ver questões (no lugar de Excluir questões; sem Copiar JSON no Editar caderno): filtro, Marcar todas só das que aparecem, trocar o filtro desmarca as escondidas,
-     Copiar as marcadas (numeradas de 1), Excluir as marcadas, tocar no texto abre Editar questão por cima e volta à lista; no caderno de erros, Tirar daqui (a original fica; Desfazer);
+     ícones de copiar e excluir na linha do Marcar todas (só com marcadas; copia numeradas de 1), tocar no texto abre Editar questão por cima e volta à lista; no caderno de erros, o ícone de tirar (a original fica; Desfazer);
    - Editar questão: campo Gabarito; fora do Resolver recalcula a última resposta; no Resolver, a da bateria;
    - Extraída/Criada e o nível só depois de responder, e a origem só quando a bateria mistura as duas.
    Uso: node lint/qzfor.mjs [largura=390] */
@@ -47,12 +47,12 @@ await x.act('qefx');r=await ev(e=>qCadQs(e).length,D.err);ok(r===6,'Limpar filtr
 await ev(a=>{ui.qcad=a;const m=qcM(a);ui.qed={id:a,nome:m.nome,ses:''};render()},D.a);await W(250);
 r=await ev(()=>({cp:!!document.querySelector('#modal [data-act=qcopy]'),v:(document.querySelector('#modal [data-act=qdxgo]')||{}).textContent}));ok(!r.cp&&r.v==='Ver questões','Editar caderno: "Ver questões", sem Copiar JSON '+JSON.stringify(r));
 await x.act('qdxgo');await W(250);
-const ver=()=>ev(()=>({t:(document.querySelector('#modal .chead h2')||{}).textContent,n:document.querySelectorAll('#modal [data-qdx]').length,c:(document.querySelector('.qdxc')||{}).textContent,b:[...document.querySelectorAll('.qdxft button')].map(e=>e.textContent+(e.disabled?'!':'')).join(','),sub:[...document.querySelectorAll('.qdxt .mut')].slice(0,3).map(e=>e.textContent).join('|')}));
-r=await ver();ok(r.t==='Ver questões'&&r.n===12&&r.c==='0 de 12 marcadas'&&r.b==='Copiar!,Excluir!','Ver questões: 12, nada marcado, Copiar e Excluir desligados '+JSON.stringify(r));
+const ver=()=>ev(()=>({t:(document.querySelector('#modal .chead h2')||{}).textContent,n:document.querySelectorAll('#modal [data-qdx]').length,c:(document.querySelector('.qdxc')||{}).textContent,b:[...document.querySelectorAll('.qdxic button')].map(e=>e.getAttribute('aria-label')).join(','),sub:[...document.querySelectorAll('.qdxt .mut')].slice(0,3).map(e=>e.textContent).join('|')}));
+r=await ver();ok(r.t==='Ver questões'&&r.n===12&&r.c==='0 de 12 marcadas'&&r.b==='','Ver questões: 12, nada marcado, sem os ícones '+JSON.stringify(r));
 ok(r.sub==='Fonologia · Extraída|Acentuação · Criada|Sintaxe · Criada','em Todas, a linha cinza mostra o assunto e a origem '+r.sub);
 await x.act('qdxor','c');r=await ver();ok(r.n===8&&r.c==='0 de 8 marcadas'&&!/Criada|Extraída/.test(r.sub),'Criadas: 8, sem a origem na linha cinza '+JSON.stringify(r));
 await ev(()=>{const a=document.querySelector('#modal [data-qdxall]');a.checked=true;a.dispatchEvent(new Event('change',{bubbles:true}))});await W(150);
-r=await ver();ok(r.c==='8 de 8 marcadas'&&r.b==='Copiar (8),Excluir (8)','Marcar todas marca só as 8 que aparecem '+JSON.stringify(r));
+r=await ver();ok(r.c==='8 de 8 marcadas'&&r.b==='Copiar as 8 marcadas,Excluir as 8 marcadas','Marcar todas marca só as 8 que aparecem '+JSON.stringify(r));
 await x.act('qdxor','x');r=await ev(()=>({sel:ui.qdx.sel.length,c:(document.querySelector('.qdxc')||{}).textContent}));ok(r.sel===0&&r.c==='0 de 4 marcadas','trocar para Extraídas desmarca as criadas escondidas '+JSON.stringify(r));
 await x.act('qdxor','all');
 await ev(()=>{const L=[...document.querySelectorAll('#modal [data-qdx]')];[1,4].forEach(i=>L[i].click())});await W(150);
@@ -75,8 +75,9 @@ await x.act('qdxok');await W(350);r=await ev(a=>({n:qLoad(a).qs.length,qed:!!ui.
 ok(r.n===10&&r.qed&&/2 questões excluídas/.test(r.t||''),'Excluir (2): saem as 2, volta ao Editar caderno '+JSON.stringify(r));
 /* Ver questões no caderno de erros: Tirar daqui */
 await ev(e=>{ui.qed={id:e,nome:'',ses:''};render()},D.err);await W(250);await x.act('qdxgo');await W(250);
-r=await ev(()=>({n:document.querySelectorAll('#modal [data-qdx]').length,b:[...document.querySelectorAll('.qdxft button')].map(e=>e.textContent).join(',')}));ok(r.b==='Copiar,Tirar daqui','caderno de erros: Copiar e Tirar daqui (sem Excluir) '+JSON.stringify(r));
-const ne=r.n;await ev(()=>{const L=[...document.querySelectorAll('#modal [data-qdx]')];L[0].click()});await W(150);await x.act('qdxout');await W(350);
+await ev(()=>{const L=[...document.querySelectorAll('#modal [data-qdx]')];L[0].click()});await W(150);
+r=await ev(()=>({n:document.querySelectorAll('#modal [data-qdx]').length,b:[...document.querySelectorAll('.qdxic button')].map(e=>e.getAttribute('aria-label')).join(',')}));ok(r.b==='Copiar a marcada,Tirar a marcada do caderno de erros','caderno de erros: ícones de copiar e de tirar (sem Excluir) '+JSON.stringify(r));
+const ne=r.n;await x.act('qdxout');await W(350);
 r=await ev(e=>({n:qLoad(e).qs.length,t:(document.querySelector('#undo')||{}).textContent}),D.err);ok(r.n===ne-1&&/Questão tirada do caderno de erros/.test(r.t||''),'Tirar daqui: sai do caderno de erros '+JSON.stringify(r));
 r=await ev(a=>qLoad(a).qs.length,D.a);ok(r===10,'a original continua no caderno dela');
 await ev(()=>document.querySelector('#undo button,#undo [data-act]').click());await W(350);r=await ev(e=>qLoad(e).qs.length,D.err);ok(r===ne,'Desfazer devolve ao caderno de erros '+r);
