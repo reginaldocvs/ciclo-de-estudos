@@ -38,7 +38,7 @@ r=await ev(()=>{const c=qcL().find(c=>c.subj==='qx'),o=qLoad(c.id),m=qcM(c.id),T
 ok(r.n===14&&r.st==='ta'&&r.top==='14,0','salvar: 10 + 4 questões, todas no tópico escolhido de cada bloco '+JSON.stringify(r));
 /* caderno sem sessão: agrupado pelos assuntos */
 await ev(()=>{ui.qcad=null;render()});await x.act('qnew','qx');await paste(JSON.stringify([...mkQ('Pronomes',3,0),...mkQ('Crase',2,3)]));
-r=await head();ok(r.lb==='Bloco JSON do Gemini'&&r.t===null,'sem sessão e um bloco: o campo de sempre, sem escolha de tópico '+JSON.stringify(r));
+r=await head();ok(r.lb==='Bloco JSON das questões'&&r.t===null,'sem sessão e um bloco: o campo de sempre, sem escolha de tópico '+JSON.stringify(r));
 await ev(()=>document.querySelector('[data-f=qimp]').requestSubmit());await W(300);
 r=await ev(()=>[...document.querySelectorAll('.qzgh')].map(e=>e.textContent));ok(r.join('|')==='Pronomes3|Crase2','caderno sem sessão: agrupado pelos assuntos '+JSON.stringify(r));
 await ev(()=>document.querySelectorAll('.qzgh [data-act=qsubgo]')[1].click());await W(200);r=await ev(()=>ui.qz&&ui.qz.ids.length);ok(r===2,'▶ no assunto: resolve só as 2 de Crase');await p.keyboard.press('Escape');
