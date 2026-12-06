@@ -16,6 +16,21 @@ const ic=()=>ev(()=>[...document.querySelectorAll('#modal .qdxic button')].map(e
 const lay=()=>ev(()=>{const bar=document.querySelector('#modal .qdxbar'),bx=bar.querySelector('[data-qdxall]').getBoundingClientRect(),t=bar.querySelector('.cspn').getBoundingClientRect(),c=bar.querySelector('.qdxc'),B=[...bar.querySelectorAll('.qdxic button')].map(e=>e.getBoundingClientRect());
  return {tl:t.height<30,cl:c.getClientRects().length===1&&c.getBoundingClientRect().height<30,top:B.every(r=>r.top<bx.bottom&&r.bottom>bx.top),box:Math.abs(bx.top-t.top)<8,in:bar.getBoundingClientRect().right<=innerWidth}});
 ok(await ic()==='','sem marcadas, sem ícones');
+/* filtro Assunto: um item por grupo, com a contagem; filtra a lista; a marca de fora some; "todas" do filtro não exclui o caderno */
+const rows=()=>ev(()=>document.querySelectorAll('#modal [data-qdx]').length);
+await ev(()=>document.querySelector('#modal .sfb[data-id=qdxtp]').click());await W(150);
+const op=await ev(()=>[...document.querySelectorAll('#modal [data-act=spick][data-id^="qdxtp:"]')].map(e=>e.textContent.trim()));
+ok(op.length===3&&op[0]==='Todos os assuntos'&&op.some(t=>/^Crase \(4\)$/.test(t))&&op.some(t=>/^Sintaxe \(4\)$/.test(t)),'Assunto: Todos os assuntos e um item por grupo, com quantas '+JSON.stringify(op));
+await ev(()=>document.querySelector('#modal .sfb[data-id=qdxtp]').click());await W(100);
+await ev(()=>[...document.querySelectorAll('#modal [data-qdx]')].slice(0,2).forEach(c=>c.click()));await W(150);
+await x.pick('qdxtp',String(op.slice(1).findIndex(t=>/^Crase/.test(t))));
+let f=await ev(()=>({n:document.querySelectorAll('#modal [data-qdx]').length,c:document.querySelector('#modal .qdxc').textContent,t:[...document.querySelectorAll('#modal .qdxtm')].every(e=>/Crase/.test(e.textContent))}));
+ok(f.n===4&&f.t&&f.c==='1 de 4 marcadas','Crase: só as 4 dela, e a marcada de Sintaxe sai da vista e desmarca '+JSON.stringify(f));
+await ev(()=>document.querySelector('#modal [data-qdxall]').click());await W(150);
+ok(await ic()==='Copiar as 4 marcadas,Excluir as 4 marcadas','todas do filtro: excluir sem levar o caderno '+await ic());
+const L0=await ev(()=>{const r=document.querySelector('#modal .qdxf').getBoundingClientRect();return r.right<=innerWidth+.5});ok(L0,'a linha do filtro cabe na tela');
+await x.pick('qdxtp','');await ev(()=>{ui.qdx.sel=[];render()});await W(150);
+ok(await rows()===8,'Todos os assuntos volta a lista inteira');
 await ev(()=>[...document.querySelectorAll('#modal [data-qdx]')].slice(0,2).forEach(c=>c.click()));await W(150);
 ok(await ic()==='Copiar as 2 marcadas,Excluir as 2 marcadas','duas marcadas: copiar e excluir '+await ic());
 let L=await lay();ok(L.tl&&L.cl&&L.top&&L.box&&L.in,'linha: "Marcar todas" e a contagem inteiros, caixa e ícones na primeira linha '+JSON.stringify(L));
