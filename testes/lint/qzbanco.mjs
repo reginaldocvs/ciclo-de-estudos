@@ -27,9 +27,17 @@ await x.act('qsimavo',ids.g);
 const sm=()=>ev(()=>document.querySelector('.qsimdlg .qsimavt').textContent);
 ok(/^Todos os cadernos.*todos os assuntos$/.test(await sm()),'linha da disciplina: Todos os cadernos · todos os assuntos '+await sm());
 await x.act('qsimax',ids.c);ok(await de()===9&&/^1 de 2 cadernos/.test(await sm()),'desmarcar Aulas 03-04: de 9, "1 de 2 cadernos" '+await de()+' '+await sm());await x.act('qsimax',ids.c);
+/* subassuntos recolhidos: só os assuntos à vista, setinha nos que têm 2 ou mais subassuntos; linha entre os itens */
+const vis=()=>ev(()=>[...document.querySelectorAll('.qsimdlg [data-act=qsimtx]')].map(e=>e.dataset.id));
+let v0=await vis();const tg=await ev(()=>({to:[...document.querySelectorAll('.qsimdlg [data-act=qsimto]')].map(e=>e.dataset.id+':'+e.getAttribute('aria-expanded')),gp:[...document.querySelectorAll('.qsimdlg .qsimgp')].map(e=>e.children.length),ln:getComputedStyle(document.querySelector('.qsimdlg .qsimgp>*+*')).borderTopStyle}));
+ok(v0.length===4&&v0.every(k=>k.split('|').length===2)&&tg.to.length===2&&/crase:false$/.test(tg.to[0])&&/regencia:false$/.test(tg.to[1])&&tg.gp.join()==='2,4'&&tg.ln==='solid','fechado: 4 assuntos sem os subassuntos, setinha na Crase e na Regência, linha entre os itens '+JSON.stringify({v0,tg}));
+const tk=tg.to[0].split(':')[0];await x.act('qsimto',tk);
 const cap=await ev(g=>[...document.querySelectorAll('.qsimdlg [data-act=qsimtx]')].map(e=>e.dataset.id),ids.g);
+ok(cap.length===6&&cap.filter(k=>k.startsWith(tk+'|')).length===2&&await ev(k=>document.querySelector(`[data-act=qsimto][data-id="${k}"]`).getAttribute('aria-expanded'),tk)==='true','setinha abre os 2 subassuntos da Crase '+cap.length);
 await x.act('qsimtx',cap[0]);ok(await de()===9&&/4 de 6 assuntos/.test(await sm()),'desmarcar Crase: sai com os dois subassuntos (de 9, "4 de 6 assuntos") '+await de()+' '+await sm());
-await x.act('qsimtx',cap[2]);ok(await de()===12,'marcar só "Casos proibidos" (subassunto de Crase desmarcada): de 12 '+await de());await x.act('qsimtx',cap[0]);await x.act('qsimtx',cap[0]);
+await x.act('qsimtx',cap[2]);ok(await de()===12,'marcar só "Casos proibidos" (subassunto de Crase desmarcada): de 12 '+await de());
+const crl=()=>ev(k=>document.querySelector(`[data-act=qsimtx][data-id="${k}"]`).closest('label').querySelector('.mut').textContent,tk);
+await x.act('qsimto',tk);ok((await vis()).length===4&&/1 de 2 subassuntos/.test(await crl()),'fechada com só um subassunto: "1 de 2 subassuntos" '+await crl());await x.act('qsimto',tk);await x.act('qsimtx',cap[0]);await x.act('qsimtx',cap[0]);
 ok(await de()===15,'Crase marcada de novo: de 15 '+await de());
 /* desligada: caderno do banco */
 await x.act('qsimsw');
