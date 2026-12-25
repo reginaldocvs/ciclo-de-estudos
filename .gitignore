@@ -6,6 +6,6 @@ testes/saida/
 # Arquivos pessoais (dados, UID, enderecos): nunca publicar
 backups/
 *.pdf
-Kit de recuperação/
+Kit de recuperação*/
 testes/kit/
 Documentos/
