@@ -17,6 +17,7 @@ case "$1" in
    for t in noname pause onetab notetog tmd rvoff tvoff fixchk; do r $t node lint/$t.mjs dados $O/reg; done ;;
 3) r cyrv node lint/cyrv.mjs $O/reg; r blk node lint/blk.mjs $O/reg; r acitem node lint/acitem.mjs $O/aci 390; r bkac node lint/bkac.mjs
    for t in acoes1 acoes2 acoes3 acoes4 acoes5; do r $t node lint/$t.mjs 390; r ${t}D node lint/$t.mjs 1280; done # check final: ações que nenhum teste tocava
+   r qzaula node lint/qzaula.mjs 390; r qzaulaD node lint/qzaula.mjs 1280 # campo aula: importar, preencher, cópias, backup, filtros, depois de responder
    r qzbusca node lint/qzbusca.mjs 390; r qzbuscaD node lint/qzbusca.mjs 1280 # Marcar todas e Shift+clique (Excluir questões), Ctrl+F no bloco, quebras no comentário do professor
    r qzdestaque node lint/qzdestaque.mjs 390; r qzdestaqueD node lint/qzdestaque.mjs 1280 # trecho destacado [[ ]]: tela, prévia, listas, Editar a questão, Copiar JSON
    r qzlongo node lint/qzlongo.mjs 390; r qzlongoD node lint/qzlongo.mjs 1280 # enunciado longo com o texto dentro: texto no quadro do texto base, pergunta embaixo (só na tela)

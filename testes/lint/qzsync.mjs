@@ -4,7 +4,7 @@
 import puppeteer from 'puppeteer-core';import fs from 'fs';const W=ms=>new Promise(r=>setTimeout(r,ms));
 const [F]=process.argv.slice(2);let bad=0;const ok=(c,m)=>{console.log((c?'OK    ':'FALHA ')+m);if(!c)bad++};
 const S0=JSON.parse(fs.readFileSync(F,'utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;S0.rvf=null;delete S0.qc;delete S0.qa;
-const QJ=fs.readFileSync(new URL('../dados/questoes-exemplo.json',import.meta.url),'utf8');
+const AUS='Aula 04 - Classes Gramaticais (Bloco 4)',QJ=JSON.stringify(JSON.parse(fs.readFileSync(new URL('../dados/questoes-exemplo.json',import.meta.url),'utf8')).map(q=>({...q,aula:AUS})));
 const cloud={},LAG=120;const qWrites={A:0,B:0};
 const J0=JSON.stringify(S0),T0=Date.now()-3600e3;cloud['users/u1/ciclo/meta']={ts:T0,n:1,dev:'A',size:J0.length};cloud['users/u1/ciclo/c0']={d:J0,ts:T0};
 const FAKE=`window.firebase={apps:[],initializeApp(){this.apps.push(1)},auth(){return{getRedirectResult:async()=>null,onAuthStateChanged(cb){setTimeout(()=>cb({uid:'u1',displayName:'T',email:'t@t'}),30)}}},
@@ -36,6 +36,7 @@ ok(await B.ev(id=>!!qcM(id)&&!localStorage.getItem('ciclo-q-'+id),cid),'B recebe
 await toQz(B);await W(200);await B.ev(id=>document.querySelector(`[data-act=qopen][data-id="${id}"]`).click(),cid);
 for(let i=0;i<40&&!(await B.ev(()=>!!document.querySelector('.qzcad .qzcm')));i++)await W(250);
 ok(await B.ev(id=>qLoad(id)&&qLoad(id).qs.length===3&&/3\squestões/.test((document.querySelector('.qzcad .qzcm')||{}).textContent||''),cid),'B abre o caderno: o conteúdo vem da conta');
+ok(await B.ev((id,a)=>qLoad(id).qs.every(q=>q.au===a),cid,AUS),'a aula de cada questão chega a B com o nome completo');
 /* B resolve: as respostas voltam para A, sem reenviar o caderno */
 await B.ev(()=>{qcL().forEach(m=>m.qsh=false)}); /* sem embaralhar: as respostas abaixo seguem a ordem do caderno */
 const qw0=qWrites.B;await B.ev(id=>document.querySelector(`[data-act=qall][data-id="${id}"]`).click(),cid);await W(200);
@@ -48,5 +49,6 @@ await B.ev(id=>{ui.qz=null;qStart(id,qLoad(id).qs.map(q=>q.id),1)},cid);await W(
 await B.ev(()=>document.querySelector('.qzd [data-act=qans][data-id="E"]').click());await W(150);await B.ev(()=>document.querySelector('.qzd [data-act=qfix]').click());await W(100);await B.ev(()=>document.querySelector('.qzd [data-act=qfixset][data-id="E"]').click());await W(200);await settle(B);
 for(let i=0;i<40&&!(await A.ev(id=>{const o=qLoad(id);return o&&o.qs[1].gf==='E'},cid));i++){await A.ev(()=>render());await W(300)}
 ok(await A.ev(id=>qLoad(id).qs[1].gf==='E',cid),'B corrige o gabarito: A recebe o caderno atualizado');
+ok(await A.ev((id,a)=>qLoad(id).qs.every(q=>q.au===a),cid,AUS),'depois da correção, a aula continua em A');
 ok(!A.errs.length&&!B.errs.length,'sem erros de script '+A.errs.concat(B.errs).slice(0,2).join(' | '));
 await b.close();process.exit(bad?1:0);
