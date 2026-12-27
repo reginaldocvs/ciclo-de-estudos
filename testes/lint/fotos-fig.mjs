@@ -1,0 +1,5 @@
+/* junta as fotos do qzfig.mjs em duas folhas. Uso: node lint/qzfig.mjs fotos && node lint/fotos-fig.mjs */
+import puppeteer from 'puppeteer-core';import fs from 'fs';const D='saida/fig/',b=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true}),p=await b.newPage();
+for(const [out,w,L] of [['folha-computador',640,['1-previa-1280','3-planilha-1280','4-ampliada-1280','5-alternativas-1280','6-respondida-1280','7-icone-1280','8-editar-1280']],['folha-celular',330,['3-planilha-390','4b-ampliada2-390','5-alternativas-390','5-alternativas-escuro-390','9-nao-carregada-390']]]){
+ await p.setViewport({width:w>400?1340:1730,height:900});await p.setContent('<body style="margin:12px;background:#8a8f94;display:flex;flex-wrap:wrap;gap:12px;font:600 14px Arial">'+L.map(n=>`<div><div style="color:#fff;margin-bottom:4px">${n}</div><img width=${w} src="data:image/png;base64,${fs.readFileSync(D+n+'.png','base64')}"></div>`).join(''));await p.screenshot({path:D+out+'.png',fullPage:true})}
+await b.close();

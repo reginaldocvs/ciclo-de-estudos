@@ -377,6 +377,9 @@ No Resolver, a linha cinza de cima mostra só o assunto antes da resposta. Depoi
 ### Gabarito em Editar a questão
 Logo depois das alternativas, os botões de escolha com as letras da tela (Certo · Errado, ou A–E na ordem em que aparecem); corrigido por você, uma frase cinza diz o que o arquivo trazia.
 
+### Figuras nas questões
+No texto, a figura fica num quadro branco (também no modo escuro), com cantos de 12px, no tamanho dela ou na largura da coluna; tocar amplia (tela inteira branca; tocar de novo aumenta mais). Na alternativa, tocar na figura marca a resposta e a lupa (44px), fora do cartão, amplia. Até 56×56, a figura é um ícone na linha do texto. O lugar dela é reservado antes de carregar. Se não carregar, o aviso com "Tentar de novo" fica acima das alternativas e a questão não aceita resposta. Nas listas, aparece "[figura]".
+
 ### Tira de progresso do Resolver
 Até 80 questões, um traço por questão, na cor da resposta, e cada traço leva à questão. Com mais, uma barra fina; tocar nela abre logo abaixo a grade dos números (botões de 36px de altura, cor da resposta em fundo claro, a atual contornada e em negrito), com altura limitada e rolagem por dentro, aberta já na atual.
 
