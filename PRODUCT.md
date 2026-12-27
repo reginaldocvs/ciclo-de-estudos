@@ -34,7 +34,7 @@ Não é um cronômetro genérico nem um planner com grade de horários. Combina 
 ## Capabilities and Constraints
 
 - **Arquivo principal único:** todo o app (HTML, CSS e JS) vive em `index.html`, com `sw.js` (funciona sem internet), `manifest.json` e `icons/` para instalar como app; sem framework e sem build. Dependências externas: a fonte do Google Fonts e o SDK do Firebase.
-- **Dados:** salvos no `localStorage` do navegador e, com login, sincronizados pelo Firebase; backup em arquivo `.json` (salvar e restaurar) e histórico de versões.
+- **Dados:** salvos no navegador (o histórico no `localStorage`; o conteúdo dos cadernos de questões no `IndexedDB`, que comporta muito mais) e, com login, sincronizados pelo Firebase; backup em arquivo `.json` (salvar e restaurar) e histórico de versões.
 - **Abas:** Ciclo, Revisão, Questões, Histórico, Estatísticas, Configurações. Os planos se trocam pelo nome do plano no alto da página.
 - **Ciclo:** cronômetro por disciplina, modo foco em tela cheia, metas de tempo, blocos duplicados, reordenação, registro manual e desfazer/refazer.
 - **Planos:** vários planos, cada um com disciplinas, tópicos e rodadas; edição de disciplina com rascunho (Salvar/Cancelar).

@@ -1,11 +1,11 @@
 /* Aba Questões (etapa 1): cadernos de questões por disciplina, alimentados com o JSON do guia do Gemini.
    - importar: aceita o bloco com avisos e cerca de código, junta dois arrays colados, aponta JSON quebrado (questão e linha),
      deixa de fora as questões com problema e as repetidas, liga à sessão (opcional);
-   - o conteúdo fica fora de S (navegador: ciclo-q-ID; conta: documentos q-ID); S guarda só a lista e as respostas;
+   - o conteúdo fica fora de S (navegador: IndexedDB ciclo-cadernos; conta: documentos q-ID); S guarda só a lista e as respostas;
    - resolver CE e ME (mouse e teclado), comentário com negrito, resultado, só as erradas, corrigir gabarito;
    - renomear, excluir com Desfazer, backup com os cadernos, cada plano com os seus; barra de baixo com 5 itens cabe em 320px.
    Uso: node lint/questoes.mjs <dados.json> [largura=390]    (desde 2026-11-30, o embaralhar das questões fica desligado aqui: este teste confere a ordem do caderno) */
-import {open,mk,W} from './lib.mjs';import fs from 'fs';import path from 'path';
+import {qWipe,open,mk,W} from './lib.mjs';import fs from 'fs';import path from 'path';
 const [F,WD]=process.argv.slice(2);const w=+(WD||390);let bad=0;const ok=(c,m)=>{console.log((c?'OK    ':'FALHA ')+m);if(!c)bad++};
 const S0=JSON.parse(fs.readFileSync(F,'utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;delete S0.qc;delete S0.qa;
 const QJ=fs.readFileSync(new URL('../dados/questoes-exemplo.json',import.meta.url),'utf8'),QA=JSON.parse(QJ);
@@ -36,7 +36,7 @@ await x.pick('qzse',sesK);await W(150);
 ok(await ev(()=>/^Sessão \d+ · /.test(document.querySelector('[name=qn]').placeholder)&&/^3 questões lidas/.test(document.querySelector('#qzpv').textContent)),'ligar à sessão: o nome sugerido vem da sessão e o texto colado continua lá');
 await ev(()=>document.querySelector('[data-f=qimp]').requestSubmit());await W(400);
 const cid=await ev(()=>qcL()[0]&&qcL()[0].id);
-r=await ev(id=>{const m=qcM(id);return {n:m.n,ce:m.ce,me:m.me,ses:!!m.ses,open:ui.qcad===id,ls:!!localStorage.getItem('ciclo-q-'+id),inS:JSON.stringify(S).includes('exemplificativo'),pend:qPend().includes(id)}},cid);
+r=await ev(async id=>{const m=qcM(id);return {n:m.n,ce:m.ce,me:m.me,ses:!!m.ses,open:ui.qcad===id,ls:!!(await qGetI(id))&&!localStorage.getItem('ciclo-q-'+id),inS:JSON.stringify(S).includes('exemplificativo'),pend:qPend().includes(id)}},cid);
 ok(r.n===3&&r.ce===2&&r.me===1&&r.ses&&r.open&&r.ls&&!r.inS,'caderno salvo: 3 questões, ligado à sessão, conteúdo guardado fora dos dados do app '+JSON.stringify(r));
 r=await ev(()=>({g:document.querySelectorAll('.qzcad .qzg').length,q:document.querySelectorAll('.qzcad .qzq').length}));ok(r.g<2||r.q===0,'assuntos variados: os grupos começam recolhidos '+JSON.stringify(r));
 await ev(()=>{let b,n=0;while((b=document.querySelector('.qzcad [data-act=qgtog][aria-expanded=false]'))&&n++<20)b.click()});await W(100);
@@ -89,15 +89,15 @@ await x.act('qzero',cid);r=await ev(id=>({a:qSum(id).a,open:!!ui.qed,t:document.
 await ev(()=>document.querySelector('#undo .undob').click());await W(200);ok(await ev(id=>qSum(id).a===4,cid),'Desfazer devolve as respostas');
 await ev(()=>{if(!ui.qed)document.querySelector('[data-act=qed]').click()});await W(150);await ev(()=>{const i=document.querySelector('[data-f=qed] [name=qen]');i.value='Caderno renomeado';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-f=qed]').requestSubmit()});await W(200);
 ok(await ev(id=>qcM(id).nome==='Caderno renomeado',cid),'renomear');
-await x.act('qdel',cid);ok(await ev(id=>!qcM(id)&&!!localStorage.getItem('ciclo-q-'+id),cid),'excluir: sai da lista (o conteúdo fica guardado para o Desfazer)');
+await x.act('qdel',cid);ok(await ev(async id=>!qcM(id)&&!!(await qGetI(id)),cid),'excluir: sai da lista (o conteúdo fica guardado para o Desfazer)');
 await ev(()=>{const u=[...document.querySelectorAll('#undo button')].find(b=>/Desfazer/.test(b.textContent));u&&u.click()});await W(300);ok(await ev(id=>!!qcM(id)&&qSum(id).n===4,cid),'Desfazer: o caderno volta inteiro');
 /* 7. backup com os cadernos */
 const bk=await ev(()=>new Promise(res=>{const U=URL.createObjectURL;URL.createObjectURL=bl=>{bl.text().then(res);URL.createObjectURL=U;return U(bl)};const A=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){HTMLAnchorElement.prototype.click=A};bkOut()}));
 const BJ=JSON.parse(bk);ok(BJ.qbank&&BJ.qbank[cid]&&BJ.qbank[cid].qs.length===4,'backup: leva o conteúdo dos cadernos');
 const bpath=path.resolve('saida/questoes-backup.json');fs.writeFileSync(bpath,bk);
-await ev(id=>{localStorage.removeItem('ciclo-q-'+id);delete QC[id];S.qc=[];save();render()},cid);
+await qWipe(p);await ev(id=>{S.qc=[];save();render()},cid);
 const [fc]=await Promise.all([p.waitForFileChooser(),ev(()=>bkIn())]);await fc.accept([bpath]);await W(800);
-ok(await ev(id=>!!qcM(id)&&qLoad(id)&&qLoad(id).qs.length===4&&!!localStorage.getItem('ciclo-q-'+id),cid),'restaurar o backup: lista e conteúdo voltam');
+ok(await ev(async id=>!!qcM(id)&&qLoad(id)&&qLoad(id).qs.length===4&&!!(await qGetI(id)),cid),'restaurar o backup: lista e conteúdo voltam');
 /* 8. cada plano com os seus cadernos */
 const pl=await ev(()=>{const id=uid();S.plans.push({id,name:'Plano Q'});save();switchPlan(id);render();return id});await W(300);
 ok(await ev(()=>!qcL().length),'outro plano: sem os cadernos do primeiro');

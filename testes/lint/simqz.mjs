@@ -13,7 +13,7 @@
    rascunhos do "no fim" só onde deve, o caderno de erros (marcador às vezes, entrada automática com 2 erros, saída com 2 acertos, regra rígida), respostas do simulado também na origem, Estatísticas sem contar duas vezes, tela de Questões sem rolagem para o lado e sem erros.
    Check final: FROM=1 (relógio depois da última sessão dos dados, para o estado do simzero) e IMPUI=1 (importação pela tela no dia 1 e backup e volta no fim).
    Uso: [FROM=1] [IMPUI=1] node lint/simqz.mjs <dados.json> [dias=14] [largura=390] */
-import {open,mk,W} from './lib.mjs';import fs from 'fs';
+import {qWipe,open,mk,W} from './lib.mjs';import fs from 'fs';
 const [F,ND='14',WD='390']=process.argv.slice(2);const w=+WD,ND_=+ND;let bad=0,nok=0;const fails=[];
 const ok=(c,m)=>{if(c)nok++;else{bad++;fails.push(m);console.log('FALHA '+m)}};
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
@@ -329,7 +329,7 @@ if(process.env.IMPUI){
  const s0=await snap();
  const bk=await ev(()=>new Promise(res=>{const U=URL.createObjectURL;URL.createObjectURL=bl=>{bl.text().then(res);URL.createObjectURL=U;return U(bl)};const A=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){HTMLAnchorElement.prototype.click=A};bkOut()}));
  const bpath=(await import('path')).resolve('saida/simqz-backup.json');fs.writeFileSync(bpath,bk);
- await ev(()=>{qcL().forEach(m=>{localStorage.removeItem('ciclo-q-'+m.id);delete QC[m.id]});S.qc=[];S.qa={};S.qh={};save();render()});
+ await qWipe(p);await ev(()=>{S.qc=[];S.qa={};S.qh={};save();render()});
  const [fc]=await Promise.all([p.waitForFileChooser(),ev(()=>bkIn())]);await fc.accept([bpath]);await W(1200);
  const s1=await snap(),A=JSON.parse(s0),B=JSON.parse(s1),dif=[];
  ['qc','qa','qh'].forEach(k=>{if(JSON.stringify(A[k])!==JSON.stringify(B[k]))dif.push(k)});Object.keys(A.qs).forEach(id=>{if(JSON.stringify(A.qs[id])!==JSON.stringify(B.qs[id]))dif.push('caderno '+id)});

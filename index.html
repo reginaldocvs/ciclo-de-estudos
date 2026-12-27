@@ -214,7 +214,8 @@ mark.hl{background:color-mix(in srgb,var(--ac) 22%,transparent);color:inherit;bo
 /* aviso discreto de sincronização parada */
 .sypw{position:relative;flex:none}.sypd{float:right;margin:6px 0 0 12px}.sypm{margin-left:auto}
 @media (max-width:860px){.sypd{display:none!important}}
-/* no celular, só o ícone (o nome do app não quebra); o quadrinho explica */
+/* no celular, só o ícone (o nome do app não quebra); o quadrinho explica, preso à barra e não ao ícone (senão sai da tela à esquerda) */
+.sypm{position:static}.sypm .syppop{right:16px;top:calc(100% - 4px)}
 .sypm .sypill{width:40px;height:40px;min-height:0;padding:0;justify-content:center}.sypm .sypill span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.sypm .sypill svg{width:18px;height:18px}
 .sypill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:0;border-radius:999px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;background:var(--m-scv,color-mix(in srgb,var(--ink) 10%,transparent));color:var(--ink)}.sypill.lim{background:var(--m-ec);color:var(--m-onec)}
 .syppop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(300px,calc(100vw - 32px));padding:12px 14px;border-radius:var(--r-l,16px);background:var(--card);color:var(--ink);box-shadow:var(--sh-pop);font-size:.875rem;line-height:1.45}.syppop b{display:block;margin-bottom:4px}.sypl{margin-top:6px;color:var(--mut);font-size:.85rem}
@@ -1367,7 +1368,9 @@ function tabReset(){ui.qcad=ui.qed=ui.qdv=ui.qgo=null;
 if(!S||!S.subjects){const o=load('ciclo-estudos-v1');S=seed();if(o&&o.subjects){S.subjects=o.subjects.map(s=>({id:s.id,name:s.name,goal:s.goal,topics:[]}));S.cycle=o.cycle||1;S.progress=o.progress||{};S.completed=Math.max(S.cycle-1,0)}else{S.cyrv={n:5,on:true,last:0};S.rq={on:true,b:{},hold:[]}}} /* app vazio: revisão por ciclos e por questões já ligadas */
 /* LJ = último JSON que esta aba gravou ou leu em KEY; serve para notar gravações de outra aba. */
 let LJ=null;try{LJ=localStorage.getItem(KEY)}catch(e){}
-const save=()=>{if(window.__ro)return;try{qPdFix()}catch(e){}const j=JSON.stringify(S);try{localStorage.setItem(KEY,j);LJ=j}catch(e){}try{if(typeof syMark==='function'&&j!==SY.lastJson)syMark()}catch(e){}};
+/* QX: os cadernos de questões no IndexedDB (ver "Onde fica o conteúdo dos cadernos"). on: o app já abriu; STB.s: a última gravação do histórico falhou; h: restaurando um backup, que tem aviso próprio */
+const QX={on:false,fail:false,miss:[],pull:0,db:null,dbp:null,raw:{},n:{},bad:new Set()},STB={s:false,t:0,h:false};
+const save=()=>{if(window.__ro||!QX.on)return;try{qPdFix()}catch(e){}const j=JSON.stringify(S);try{localStorage.setItem(KEY,j);LJ=j;STB.s=false}catch(e){stBad(true)}try{if(typeof syMark==='function'&&j!==SY.lastJson)syMark()}catch(e){}};
 const CTX=['progress','timer','paused','sx','draft','type','reviewSrc'],SELK=['subj','topic','groups','mt','mtAuto','mtMs'];
 const layOf=()=>S.subjects.map(s=>({id:s.id,goal:s.goal,of:s.of||null,...(s.of&&s.off?{off:true}:{}),...(s.of&&s.auto?{auto:true}:{})}));
 function applyLay(l){if(!l)return;const bases=S.subjects.filter(s=>!s.of),by={};bases.forEach(b=>by[b.id]=b);const out=[],used=new Set();
@@ -2866,24 +2869,66 @@ function rvqFin(){const z=ui.qz;if(!z||!z.rvq||!S.rv||z.rvqd)return;const ans=z.
 /* ===== Questões: cadernos de questões para resolver dentro do app =====
    S.qc = lista dos cadernos do plano [{id, subj (disciplina principal), ses (sessão ligada ou null), nome, n, ce, me, v (versão), d (criado)}];
    S.qa = respostas {caderno: {questão: [{d, r, ok}]}} (as 5 últimas de cada questão).
-   O conteúdo (enunciados, gabaritos, comentários) fica fora de S, um caderno por chave, no navegador (ciclo-q-ID) e na conta (documentos q-ID):
+   O conteúdo (enunciados, gabaritos, comentários) fica fora de S, um registro por caderno, no navegador (IndexedDB ciclo-cadernos) e na conta (documentos q-ID):
    resolver não reenvia o caderno; só importar, acrescentar ou corrigir gabarito. Excluir tira da lista e guarda o conteúdo (Desfazer volta). */
 const QK='ciclo-q-',QC={},QPEND='ciclo-q-pend';
 const qcL=()=>{if(!Array.isArray(S.qc))S.qc=[];return S.qc};
 const qcM=id=>qcL().find(c=>c.id===id)||null;
-function qLoad(id){if(QC[id])return QC[id];try{const j=localStorage.getItem(QK+id);if(j){const o=JSON.parse(j);if(o&&Array.isArray(o.qs)){QC[id]=o;return o}}}catch(e){}return null}
+/* Onde fica o conteúdo dos cadernos: no IndexedDB (banco ciclo-cadernos, id → texto JSON), que comporta muito mais que o localStorage (uns 5 milhões
+   de letras para tudo). Ao abrir, qBoot traz todos para a memória antes da primeira tela; daí em diante qLoad é imediato (QX.raw guarda o texto
+   até o primeiro uso; QC, o caderno pronto).
+   A chave antiga do localStorage (ciclo-q-ID) só existe em dois casos: ainda não passou para o IndexedDB (qMig copia, confere e só então apaga)
+   ou o IndexedDB falhou e ela é a reserva (os da lista ciclo-qfb: valem mais que a cópia de lá). Fora disso, vale a versão mais nova (v). */
+const QFB='ciclo-qfb',qP1=j=>{try{const o=JSON.parse(j);return o&&Array.isArray(o.qs)?o:null}catch(e){return null}};
+const qFbL=()=>{try{const a=JSON.parse(localStorage.getItem(QFB)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+const qFb=(id,on)=>{const L=qFbL();if(L.includes(id)===on)return;const N=on?[...L,id]:L.filter(x=>x!==id);try{if(N.length)localStorage.setItem(QFB,JSON.stringify(N));else localStorage.removeItem(QFB)}catch(e){}};
+const qDb=()=>QX.dbp||(QX.dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('ciclo-cadernos',1);r.onupgradeneeded=()=>r.result.createObjectStore('q');r.onsuccess=()=>{const d=r.result,z=()=>{QX.db=QX.dbp=null};d.onclose=z;d.onversionchange=()=>{d.close();z()};QX.db=d;ok(d)};r.onerror=()=>{QX.dbp=null;no(r.error)}}catch(e){QX.dbp=null;no(e)}}));
+/* grava já nesta chamada (sem esperar nada, com o banco aberto): fechar a página logo depois não perde a gravação */
+const qPutI=(id,j,sure)=>new Promise((ok,no)=>{const go=d=>{const t=d.transaction('q','readwrite',sure?{durability:'strict'}:undefined);t.oncomplete=()=>ok();t.onabort=()=>no(t.error);t.objectStore('q').put(j,id);if(t.commit)t.commit()};
+ if(QX.db)try{go(QX.db);return}catch(e){QX.db=QX.dbp=null}qDb().then(go).catch(no)});
+const qGetI=id=>qDb().then(d=>new Promise((ok,no)=>{const q=d.transaction('q').objectStore('q').get(id);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+/* guarda um caderno: IndexedDB; se falhar, a chave antiga; se as duas falharem, avisa (QX.bad, tentado de novo a cada minuto). Devolve se ficou guardado */
+function qPut(id,o){if(window.__ro)return Promise.resolve(false);const j=JSON.stringify(o),n=QX.n[id]=(QX.n[id]||0)+1,last=()=>QX.n[id]===n;delete QX.raw[id];
+ const ls=()=>{try{localStorage.setItem(QK+id,j);qFb(id,true);QX.bad.delete(id);return true}catch(e){QX.bad.add(id);stBad();return false}};
+ if(QX.fail)return Promise.resolve(ls());
+ return qPutI(id,j).then(()=>{if(last()){QX.bad.delete(id);try{localStorage.removeItem(QK+id)}catch(e){}qFb(id,false)}return true},()=>last()?ls():true)}
+setInterval(()=>{if(!window.__ro)[...QX.bad].forEach(id=>QC[id]?qPut(id,QC[id]):QX.bad.delete(id))},60000);
+function qLoad(id){if(QC[id])return QC[id];let j=QX.raw[id];if(j==null)try{j=localStorage.getItem(QK+id)}catch(e){}else delete QX.raw[id];const o=j?qP1(j):null;if(o)QC[id]=o;return o}
+/* o que há guardado: as chaves antigas são lidas antes do IndexedDB (outra janela pode estar passando os cadernos agora). M: os que faltam passar */
+async function qRead(){const L={},R={},M=[],FB=qFbL();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(QK)&&k!==QPEND)L[k.slice(QK.length)]=localStorage.getItem(k)}}catch(e){}
+ const d=await qDb(),[K,V]=await new Promise((ok,no)=>{const t=d.transaction('q'),s=t.objectStore('q'),a=s.getAllKeys(),b=s.getAll();t.oncomplete=()=>ok([a.result,b.result]);t.onabort=()=>no(t.error)});K.forEach((id,i)=>{R[id]=V[i]});
+ Object.keys(L).forEach(id=>{const o=qP1(L[id]);if(!o)return;if(id in R&&!FB.includes(id)){const x=qP1(R[id]);if(x&&(x.v||0)>=(o.v||0)){if(!window.__ro)try{localStorage.removeItem(QK+id)}catch(e){}return}}R[id]=L[id];M.push([id,L[id]])});return {R,M}}
+function qUse(r){Object.keys(r.R).forEach(id=>{if(QX.n[id])return;if(QC[id]){const x=qP1(r.R[id]);if(!x||!(x.v>(QC[id].v||0)))return;delete QC[id]}QX.raw[id]=r.R[id]});qMig(r.M)}
+/* passa os cadernos antigos: copia, lê de volta, compara e só então apaga a chave antiga. Parou no meio ou deu erro: o resto fica onde está, para a próxima abertura */
+async function qMig(M){for(const [id,j] of M){const same=()=>!window.__ro&&!QX.n[id]&&localStorage.getItem(QK+id)===j;try{if(!same())continue;await qPutI(id,j,true);if(await qGetI(id)===j&&same()){localStorage.removeItem(QK+id);qFb(id,false)}}catch(e){return}}}
+/* antes da primeira tela. Sem IndexedDB (ou parado por 8 s), segue com o localStorage, como era; se ele responder depois, os cadernos entram */
+async function qBoot(){const msg=setTimeout(()=>{$('app').innerHTML='<div class="card"><p class="mut" role="status">Abrindo seus cadernos…</p></div>'},1000),rd=qRead();
+ const r=await Promise.race([rd.catch(()=>null),new Promise(ok=>setTimeout(ok,8000,'tarde'))]);clearTimeout(msg);
+ if(r&&r!=='tarde'){qUse(r);return}
+ QX.fail=true;try{QX.miss=qAllIds().filter(id=>!qLoad(id))}catch(e){}if(r)rd.then(x=>{QX.fail=false;qUse(x);render()}).catch(()=>{})}
+/* os cadernos estão no IndexedDB e ele não abriu: nada é refeito nem dado como vazio até abrir de novo */
+const qLost=()=>QX.fail&&QX.miss.some(id=>!qLoad(id));
+/* outra janela gravou (ou a conta avisou): vê primeiro se a versão mais nova já está neste navegador */
+async function qPull(id){try{const o=qP1(await qGetI(id)),c=qLoad(id);if(o&&(!c||o.v>(c.v||0))){QC[id]=o;return true}}catch(e){}return false}
+const qOld=m=>{const o=qLoad(m.id);return !o||!!(m.v&&o.v<m.v)};
+function qNear(again){const L=QX.fail?[]:qcL().filter(qOld);if(!L.length)return;QX.pull++;Promise.all(L.map(m=>qPull(m.id))).then(R=>{QX.pull--;if(R.some(Boolean))render();if(!again)setTimeout(qNear,1000,true)})}
 const qCan=()=>{try{return !!(SY&&SY.db&&SY.uid&&(SY.status==='on'||SY.status==='saving'))}catch(e){return false}};
-const qPend=()=>{try{return JSON.parse(localStorage.getItem(QPEND)||'[]')}catch(e){return []}};
-const qPendSet=a=>{try{localStorage.setItem(QPEND,JSON.stringify([...new Set(a)]))}catch(e){}};
-function qSave(id,o){o.v=Date.now();QC[id]=o;try{localStorage.setItem(QK+id,JSON.stringify(o))}catch(e){toast('Sem espaço no navegador para este caderno.')}const m=qcM(id);if(m){m.v=o.v;m.n=o.qs.length;m.ce=o.qs.filter(q=>q.t==='CE').length;m.me=m.n-m.ce}qPendSet(qPend().concat(id));qPush()}
+let QPM=null; /* a lista de envio na memória, quando não coube no navegador */
+const qPend=()=>{if(QPM)return QPM;try{return JSON.parse(localStorage.getItem(QPEND)||'[]')}catch(e){return []}};
+const qPendSet=a=>{const L=[...new Set(a)];try{localStorage.setItem(QPEND,JSON.stringify(L));QPM=null}catch(e){QPM=L}};
+function qSave(id,o){o.v=Date.now();QC[id]=o;qPut(id,o);const m=qcM(id);if(m){m.v=o.v;m.n=o.qs.length;m.ce=o.qs.filter(q=>q.t==='CE').length;m.me=m.n-m.ce}qPendSet(qPend().concat(id));qPush()}
 let QBUSY=false;
-async function qPush(){if(QBUSY||!qCan())return;const P=qPend();if(!P.length)return;QBUSY=true;const left=[];
- for(const id of P){const o=qLoad(id);if(!o)continue;try{const j=JSON.stringify(o),CH=180000,n=Math.max(1,Math.ceil(j.length/CH));for(let i=0;i<n;i++)await syCol().doc('q-'+id+'-'+i).set({d:j.slice(i*CH,(i+1)*CH),v:o.v});await syCol().doc('q-'+id).set({n,v:o.v})}catch(e){left.push(id)}}
- qPendSet(left);QBUSY=false}
+/* envia um caderno por vez, relendo a fila a cada um: o que entrou durante o envio também vai. Cada um só sai da fila depois de enviado, e só se não
+   mudou no meio (QX.n conta as gravações; mudou, vai de novo). O que deu erro fica na fila para a próxima vez. A versão (v) é a do texto enviado.
+   Se outra janela assumiu (__ro), esta para e não mexe mais na fila, que agora é da outra */
+async function qPush(){if(QBUSY||window.__ro||!qCan())return;QBUSY=true;const bad=new Set();
+ try{for(let id;!window.__ro&&(id=qPend().find(x=>!bad.has(x)))!==undefined;){const o=qLoad(id),g=QX.n[id];if(!o&&qLost()){bad.add(id);continue}
+  if(o)try{const v=o.v,j=JSON.stringify(o),CH=180000,n=Math.max(1,Math.ceil(j.length/CH));for(let i=0;i<n;i++)await syCol().doc('q-'+id+'-'+i).set({d:j.slice(i*CH,(i+1)*CH),v});await syCol().doc('q-'+id).set({n,v})}catch(e){bad.add(id);continue}
+  if(!window.__ro&&QX.n[id]===g)qPendSet(qPend().filter(x=>x!==id))}}finally{QBUSY=false}}
 const QF=new Set();
 const QMISS={};
-async function qFetch(id){if(QF.has(id)||!qCan()||(QMISS[id]&&Date.now()-QMISS[id]<60000))return;QF.add(id);try{const m=await syCol().doc('q-'+id).get();if(!m.exists){QMISS[id]=Date.now();return}delete QMISS[id];const md=m.data(),parts=[];for(let i=0;i<md.n;i++){const s=await syCol().doc('q-'+id+'-'+i).get();if(!s.exists)return;parts.push(s.data().d)}
-  const o=JSON.parse(parts.join('')),cur=qLoad(id);if(o&&Array.isArray(o.qs)&&(!cur||!(cur.v>=o.v))){QC[id]=o;try{localStorage.setItem(QK+id,JSON.stringify(o))}catch(e){}render()}}catch(e){}finally{setTimeout(()=>QF.delete(id),3000)}} /* só troca por uma versão mais nova; se a conta ainda tiver a velha (o outro aparelho está enviando), tenta de novo em 3 s */
+async function qFetch(id){if(QF.has(id)||window.__ro||!qCan()||(QMISS[id]&&Date.now()-QMISS[id]<60000))return;QF.add(id);try{if(!QX.fail&&await qPull(id)){render();const m=qcM(id);if(!m||!qOld(m))return}const m=await syCol().doc('q-'+id).get();if(!m.exists){QMISS[id]=Date.now();return}delete QMISS[id];const md=m.data(),parts=[];for(let i=0;i<md.n;i++){const s=await syCol().doc('q-'+id+'-'+i).get();if(!s.exists)return;parts.push(s.data().d)}
+  const o=JSON.parse(parts.join('')),cur=qLoad(id);if(o&&Array.isArray(o.qs)&&(!cur||!(cur.v>=o.v))){QC[id]=o;qPut(id,o);render()}}catch(e){}finally{setTimeout(()=>QF.delete(id),3000)}} /* só troca por uma versão mais nova; se a conta ainda tiver a velha (o outro aparelho está enviando), tenta de novo em 3 s */
 /* o conteúdo que falta ou está mais velho que a lista (veio de outro aparelho) é buscado na conta */
 function qGet(id){const o=qLoad(id),m=qcM(id);if((!o||(m&&m.v&&o.v<m.v))&&qCan())qFetch(id);return o}
 function qSync(){if(!qCan())return;if(qPend().length)qPush();qcL().forEach(m=>{const o=qLoad(m.id);if(!o||(m.v&&o.v<m.v))qFetch(m.id)})}
@@ -3007,7 +3052,8 @@ function qErrFix(cad,q,was,now){if(was===now||now==null)return;if(now===false){q
 /* marcador: fora do caderno, guarda; dentro (guardada ou automática), tira. Os erros continuam contados: o próximo erro a traz de volta (x.o: tirada à mão, não volta só por mudar o número no lápis) */
 function qErrTog(cad,q){const E=qErr(),k=qErrK(cad,q),x={...(E.q[k]||{})};if(qErrIn(x)){delete x.m;delete x.a;delete x.d;x.h=0;if(x.e)x.o=1}else{x.m=1;x.d=today();delete x.o}qErrPut(E,k,x);return !!x.m}
 /* o conteúdo do caderno acompanha as marcas (refeito fora de uma bateria aberta); a cópia mantém o id, para guardar as respostas dela */
-function qErrSync(){const E=qErr(),K=Object.keys(E.q).filter(k=>qErrIn(E.q[k])).sort((a,b)=>(E.q[b].d||'').localeCompare(E.q[a].d||''));let m=qErrM();if(!m&&!K.length)return;
+function qErrSync(){if(QX.pull||qLost())return; /* cadernos ainda chegando: refazer agora tiraria questões */
+ const E=qErr(),K=Object.keys(E.q).filter(k=>qErrIn(E.q[k])).sort((a,b)=>(E.q[b].d||'').localeCompare(E.q[a].d||''));let m=qErrM();if(!m&&!K.length)return;
  if(!m)m=qErrMk();
  const o=qLoad(m.id)||{qs:[]},old=new Map(o.qs.map(q=>[q.id,q])),qs=[];
  K.forEach(k=>{const [c,id]=k.split('|'),cm=qcM(c);if(!cm||qCpM(cm))return;const eid='e-'+c+'-'+id,oc=qLoad(c),q=oc&&oc.qs.find(x=>x.id===id);
@@ -3246,7 +3292,7 @@ function qCadGrp(m,qs){const TT=qTops(m),HD=TT.length<2?[...new Set(qs.map(q=>qT
 const qGs=(id,GR)=>{const g=ui.qgs;if(!g||g.c!==qCk(id)||!GR||GR.length<2)return new Set();const K=new Set(GR.map(x=>x.k));return new Set([...g.s].filter(k=>K.has(k)))};
 const qGsF=(id,L)=>{const m=qcM(id),o=qLoad(id);if(!m||!o)return L;const qs=m.err?qCadF(id,o.qs):qCadF(id,o.qs),{GR,kOf}=qCadGrp(m,qs),G=qGs(id,GR);return G.size?L.filter(q=>G.has(kOf(q))):L};
 function qCadView(id){const m=qcM(id),oa=qGet(id),o0=oa&&m.err?{...oa,qs:qErrG(oa.qs)}:oa,o=o0&&(m.err||qCorOf(id)||qCauOf(id))?{...o0,qs:qCadF(id,o0.qs)}:o0,s=subjAny(m.err?ui.qerg:m.subj),BK=`<button type="button" class="x cback" data-act="qback" title="Voltar para Questões" aria-label="Voltar para Questões">${BACKI}</button>`;
- if(!o)return `<div class="card"><div class="chead">${BK}<h2 class="snt">${esc(m.nome)}</h2></div><p class="mut">${qCan()?'Buscando o caderno na sua conta…':'O conteúdo deste caderno não está neste aparelho. Entre na sua conta para trazê-lo.'}</p></div>`;
+ if(!o)return `<div class="card"><div class="chead">${BK}<h2 class="snt">${esc(m.nome)}</h2></div><p class="mut">${qCan()?'Buscando o caderno na sua conta…':qLost()?'Os cadernos não abriram agora, mas nada foi apagado. Feche o app e abra de novo.':'O conteúdo deste caderno não está neste aparelho. Entre na sua conta para trazê-lo.'}</p></div>`;
  const ses=m.ses?qSesL(m.subj).find(z=>z.k===m.ses):null,z=qSum(id),N=o.qs.length,NT=o0.qs.length;
  /* sem tópicos da sessão: agrupa pela cabeça do assunto ("Teoria dos Direitos Fundamentais" - …) quando há 2+ cabeças; senão, pelo assunto inteiro */
  const {TT,HD,byH,GR,kOf}=qCadGrp(m,o.qs);
@@ -3708,7 +3754,7 @@ function sepFix(root){root=root||document.body;if(!root)return;const W=document.
   const G=[[]];[...el.childNodes].forEach(c=>{if(c.nodeType===3&&c.nodeValue.indexOf(' · ')>=0){c.nodeValue.split(' · ').forEach((t,i)=>{if(i)G.push([]);if(t)G[G.length-1].push(document.createTextNode(t))})}else G[G.length-1].push(c)});
   if(G.length<2)return;const f=document.createDocumentFragment();G.forEach((L,i)=>{const sp=document.createElement('span');if(i){const d=document.createElement('i');d.className='sepd';d.textContent=' · ';sp.appendChild(d)}L.forEach(x=>sp.appendChild(x));f.appendChild(sp)});
   el.textContent='';el.appendChild(f);el.classList.add('sepl');el.style.marginLeft=`calc(${cs.marginLeft} - .8em)`})}
-function render(){if(RNDO){RNDQ=true;return}RNDO=true;try{render1();try{sepFix()}catch(e){}}finally{RNDO=false}if(RNDQ){RNDQ=false;render()}}
+function render(){if(!QX.on)return;if(RNDO){RNDQ=true;return}RNDO=true;try{render1();try{sepFix()}catch(e){}}finally{RNDO=false}if(RNDQ){RNDQ=false;render()}}
 function render1(){CU=null;const pre=focSig(),pix=focIdx(),had=!!document.querySelector('#modal .dlg'),wasOpen=dlgKeys(),snaps=dlgSnap(),typed=formKeep();render0();qnMount();if(LJ!==JSON.stringify(S))save();try{bkDot()}catch(e){}try{qSync()}catch(e){} /* cadernos de questões novos ou corrigidos em outro aparelho: busca em segundo plano */formBack(typed);rowAnchor();rvSumFlow();{const nk=dlgKeys(),sw=[...nk].some(k=>!wasOpen.has(k))&&[...wasOpen].some(k=>!nk.has(k));if(!sw){dlgEnter(wasOpen);dlgLeave(snaps)}}modalLock();sheetBind();dlgPad();if(ui.qdxTop){ui.qdxTop=0;const d=document.querySelector('#modal .qdxdlg');if(d)d.scrollTop=0}try{const dlg=document.querySelector('#modal .dlg'),ae=document.activeElement,lost=!ae||ae===document.body;
  if(dlg&&!had){FOC.op=pre;if(!dlg.contains(ae)){if(FOC.kb){const f=dlg.querySelector('input:not([type=hidden]):not([disabled]),textarea,select,button:not([disabled])');if(f){f.focus({preventScroll:true});return}}dlg.setAttribute('tabindex','-1');dlg.focus({preventScroll:true})}return}
  if(!dlg&&had){const o=FOC.op;FOC.op=null;if(lost&&FOC.kb&&focTo(o))return}
@@ -3768,7 +3814,9 @@ const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 const fbOn=()=>!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId);
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
 const SY={prov:null,user:null,err:null,db:null,uid:null,status:'init',dev:null,lastTs:0,lastJson:null,timer:null,busy:false,again:false,dirty:false,localTs:0};
-(()=>{try{SY.dev=localStorage.getItem('ciclo-dev')||(()=>{const d=Math.random().toString(36).slice(2,10);localStorage.setItem('ciclo-dev',d);return d})();const m=JSON.parse(localStorage.getItem('ciclo-sync')||'{}');SY.lastTs=m.ts||0;SY.dirty=!!m.dirty;SY.localTs=m.lts||0;SY.okTs=m.ok||0;SY.pend=m.pd||0}catch(x){SY.dev=SY.dev||'x'}})();
+/* lido aqui e de novo ao abrir (depois dos cadernos), para valer o que estiver gravado nessa hora */
+function syLoad(){try{SY.dev=localStorage.getItem('ciclo-dev')||(()=>{const d=Math.random().toString(36).slice(2,10);localStorage.setItem('ciclo-dev',d);return d})();const m=JSON.parse(localStorage.getItem('ciclo-sync')||'{}');SY.lastTs=m.ts||0;SY.dirty=!!m.dirty;SY.localTs=m.lts||0;SY.okTs=m.ok||0;SY.pend=m.pd||0}catch(x){SY.dev=SY.dev||'x'}}
+syLoad();
 const syMeta=()=>{if(!SY.dirty)SY.pend=0;try{localStorage.setItem('ciclo-sync',JSON.stringify({ts:SY.lastTs,dirty:!!SY.dirty,lts:SY.localTs||0,ok:SY.okTs||0,pd:SY.pend||0}))}catch(x){}};
 const syOk=()=>{SY.okTs=Date.now();SY.quota=false};
 /* Registros que existiam na última versão em comum com a conta: na junção, o que saiu de um lado desde então não volta */
@@ -3861,7 +3909,8 @@ function vhRestore(ts){const v=(VH.list||[]).find(x=>String(x.ts)===String(ts));
 function syApply(json,ts){const prev=S;let o;try{o=JSON.parse(json)}catch(x){return false}
  if(!o||!Array.isArray(o.subjects)||!o.subjects.every(x=>x&&typeof x==='object'&&x.id)||(o.sessions!==undefined&&!Array.isArray(o.sessions)))return false;
  try{S=Object.assign(seed(),o);norm();pzKeep(prev,S)}catch(x){S=prev;return false}
- if(!window.__ro)try{vhSave(JSON.stringify(prev),'aparelho');localStorage.setItem(KEY+'-bak',JSON.stringify(prev));const j=JSON.stringify(S);localStorage.setItem(KEY,j);LJ=j}catch(x){}
+ if(!window.__ro)try{vhSave(JSON.stringify(prev),'aparelho');const j=JSON.stringify(S);localStorage.setItem(KEY,j);LJ=j;STB.s=false}catch(x){stBad(true)}
+ if(!window.__ro)try{localStorage.setItem(KEY+'-bak',JSON.stringify(prev))}catch(x){}
  UST.length=0;RST.length=0;SY.lastTs=ts;SY.lastJson=json;syBase(json);syOk();SY.dirty=false;syMeta();if(!TABS.includes(tab))tab='ciclo';render();return true}
 const localHasData=()=>S.sessions.length>0||(S.editais||[]).length>1||S.subjects.some(s=>s.topics&&s.topics.length);
 /* Dados diferentes no navegador e na conta: vence a versão mais recente, sem perguntar. */
@@ -3928,12 +3977,18 @@ setInterval(()=>{const e=document.getElementById('systat');if(e){const v=syStat(
 /* Aviso discreto de sincronização parada: com a conta conectada e mudança deste aparelho sem chegar à conta há 2 min (ou limite
    atingido), uma etiqueta no topo (celular) ou ao lado do título (computador); tocando, um quadrinho explica. Some quando volta. */
 const CLOUDOFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M18.4 18.4A4.5 4.5 0 0 1 17.5 18H7a5 5 0 0 1-1-9.9"/><path d="M9.1 5.3A6 6 0 0 1 18.8 10a4.5 4.5 0 0 1 3 5.6"/></svg>';
+const WARNI='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>';
 const SYW={k:null,open:false};
-const syWarn=()=>!SY.uid||window.__ro?null:SY.quota?'limite':SY.dirty&&SY.pend&&Date.now()-SY.pend>120000?'parado':null;
-function sywDraw(){const k=syWarn();if(k!==SYW.k){if(SYW.k&&!k&&SY.status==='on')toast('Sincronizado');SYW.k=k;SYW.open=false}
- const t=k==='limite'?'Limite da conta':'Não sincronizado',last=SY.okTs?`<div class="sypl">Última sincronização: ${syWhen(SY.okTs)}</div>`:'';
- const body=k==='limite'?'<b>A conta atingiu o limite gratuito do dia</b>Suas mudanças estão salvas neste aparelho e vão para a conta quando o limite renovar (por volta das 4h–5h). Evite usar outro aparelho até lá.':'<b>Sem conexão com a sua conta</b>Suas mudanças estão salvas neste aparelho e vão para a conta quando a internet voltar.';
- const html=k?`<button type="button" class="sypill${k==='limite'?' lim':''}" data-sywt aria-expanded="${SYW.open}" title="${t}">${CLOUDOFF}<span>${t}</span></button>${SYW.open?`<div class="syppop" role="status">${body}${last}</div>`:''}`:'';
+/* Gravação que falhou neste aparelho (espaço cheio): a mesma etiqueta, enquanto durar, e um aviso rápido ao começar (no máximo um a cada 10 min) */
+const stFull=()=>STB.s||QX.bad.size>0;
+function stBad(s){if(s)STB.s=true;if(QX.on)setTimeout(sywDraw,0)}
+const STX='Não foi possível guardar as últimas mudanças neste aparelho. Salve um backup antes de fechar o app.';
+function stTell(){if(STB.h||Date.now()-STB.t<600000)return;STB.t=Date.now();const go=()=>{if(!stFull())return;if(document.getElementById('undo')){setTimeout(go,1000);return}toast(STX)};go()}
+const syWarn=()=>window.__ro?null:stFull()?'espaco':qLost()?'cadernos':!SY.uid||window.__ro?null:SY.quota?'limite':SY.dirty&&SY.pend&&Date.now()-SY.pend>120000?'parado':null;
+function sywDraw(){const k=syWarn();if(k!==SYW.k){if(SYW.k==='espaco')toast('Tudo guardado neste aparelho');else if(SYW.k&&!k&&SY.status==='on')toast('Sincronizado');SYW.k=k;SYW.open=false;if(k==='espaco')stTell()}
+ const loc=k==='espaco'||k==='cadernos',t=k==='espaco'?'Não guardado':k==='cadernos'?'Cadernos não abertos':k==='limite'?'Limite da conta':'Não sincronizado',last=SY.okTs&&!loc?`<div class="sypl">Última sincronização: ${syWhen(SY.okTs)}</div>`:'';
+ const body=k==='espaco'?'<b>As últimas mudanças não foram guardadas neste aparelho</b>O espaço pode ter acabado. Antes de fechar o app, salve um backup em Configurações › Backup. Não limpe os dados do navegador: isso apaga os seus estudos deste aparelho.':k==='cadernos'?'<b>Os cadernos de questões não abriram</b>Nada foi apagado: eles continuam neste aparelho. Feche o app e abra de novo.':k==='limite'?'<b>A conta atingiu o limite gratuito do dia</b>Suas mudanças estão salvas neste aparelho e vão para a conta quando o limite renovar (por volta das 4h–5h). Evite usar outro aparelho até lá.':'<b>Sem conexão com a sua conta</b>Suas mudanças estão salvas neste aparelho e vão para a conta quando a internet voltar.';
+ const html=k?`<button type="button" class="sypill${k==='limite'||k==='espaco'?' lim':''}" data-sywt aria-expanded="${SYW.open}" title="${t}">${loc?WARNI:CLOUDOFF}<span>${t}</span></button>${SYW.open?`<div class="syppop" role="status">${body}${last}</div>`:''}`:'';
  document.querySelectorAll('[data-syp]').forEach(e=>{if(e.dataset.h!==html){e.innerHTML=html;e.dataset.h=html}e.hidden=!k})}
 setInterval(sywDraw,2000);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sywt]');if(b){SYW.open=!SYW.open;sywDraw();return}if(SYW.open&&!(e.target.closest&&e.target.closest('.syppop'))){SYW.open=false;sywDraw()}},true);
@@ -3953,15 +4008,16 @@ const bkDue=()=>{const l=bkLast();if(l)return Date.now()-l>30*864e5;const d=(S.s
 const bkInfo=()=>{const l=bkLast();if(!l)return 'Você ainda não salvou um backup neste aparelho.';const n=Math.floor((Date.now()-l)/864e5);return 'Último backup: '+(n<1?'hoje':n===1?'ontem':'há '+n+' dias')+' ('+new Date(l).toLocaleDateString('pt-BR')+')'+(n>30?'. Vale salvar um novo.':'')};
 const bkDot=()=>{const d=bkDue();document.querySelectorAll('[data-tab=bk]').forEach(b=>{b.classList.toggle('bkdue',d);if(b.dataset.t0===undefined)b.dataset.t0=b.getAttribute('title')||'';const t0=b.dataset.t0;if(d){b.setAttribute('aria-description','Backup pendente');b.title=(t0?t0+' · ':'')+'Backup pendente: salve um backup em Configurações › Backup'}else{b.removeAttribute('aria-description');if(t0)b.title=t0;else b.removeAttribute('title')}})};
 function bkOut(){try{const qb={};qAllIds().forEach(id=>{const o=qLoad(id);if(o)qb[id]=o});const b=new Blob([JSON.stringify(Object.keys(qb).length?{...S,qbank:qb}:S,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');
- l.href=u;l.download='ciclo-de-estudos-backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);try{localStorage.setItem(BKK,String(Date.now()))}catch(x){}toast('Backup salvo');render()}
+ l.href=u;l.download='ciclo-de-estudos-backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);try{localStorage.setItem(BKK,String(Date.now()))}catch(x){}toast(qLost()?'Backup salvo sem os cadernos que não abriram. Feche o app, abra de novo e salve outro.':'Backup salvo');render()}
  catch(x){toast('Não foi possível salvar o backup')}}
 function bkIn(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
  f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const r=new FileReader();
   r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(x){o=null}
    if(!o||!Array.isArray(o.subjects)||!o.subjects.every(x=>x&&typeof x==='object'&&x.id)||(o.sessions!==undefined&&!Array.isArray(o.sessions))){toast('Este arquivo não é um backup do Ciclo de Estudos');return}
-   const prev=S,snap=JSON.stringify(S),qb=o.qbank&&typeof o.qbank==='object'?o.qbank:null;delete o.qbank;try{S=Object.assign(seed(),o);norm()}catch(x){S=prev;toast('Não foi possível ler este backup');return}
-   if(qb){Object.entries(qb).forEach(([id,c])=>{if(c&&Array.isArray(c.qs)){QC[id]=c;try{localStorage.setItem(QK+id,JSON.stringify(c))}catch(x){}qPendSet(qPend().concat(id))}});qPush()}
-   vhSave(snap,'backup');SY.uact=Date.now();pushU('Backup restaurado',snap);save();render();toast('Backup restaurado','undo','Desfazer')};
+   const W=[],prev=S,snap=JSON.stringify(S),qb=o.qbank&&typeof o.qbank==='object'?o.qbank:null;delete o.qbank;try{S=Object.assign(seed(),o);norm()}catch(x){S=prev;toast('Não foi possível ler este backup');return}
+   if(qb){Object.entries(qb).forEach(([id,c])=>{if(c&&Array.isArray(c.qs)){QC[id]=c;W.push(qPut(id,c));qPendSet(qPend().concat(id))}});qPush()}
+   STB.h=true;vhSave(snap,'backup');SY.uact=Date.now();pushU('Backup restaurado',snap);save();render();toast('Backup restaurado','undo','Desfazer');
+   Promise.all(W).then(R=>{STB.h=false;if(!STB.s&&!R.includes(false))return;STB.t=Date.now();toast('O backup abriu, mas não coube neste aparelho. Guarde o arquivo e veja se o disco está cheio. Não limpe os dados do navegador.','undo','Desfazer')})};
   r.onerror=()=>toast('Não foi possível ler o arquivo');r.readAsText(file)};
  f.click()}
 if(typeof document!=='undefined'){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SY.dirty&&SY.status==='on'){clearTimeout(SY.timer);syPush()}})}
@@ -3975,7 +4031,7 @@ function tabAdopt(j){if(j==null||j===LJ)return;let o;try{o=JSON.parse(j)}catch(x
  const vals=[];document.querySelectorAll('#app input,#app textarea,#app select,#modal input,#modal textarea,#modal select').forEach(el=>{const k=fk(el);if(k)vals.push([k,el.type==='checkbox'||el.type==='radio'?{c:el.checked,v:el.value}:{v:el.value}])});
  const ae=document.activeElement,ak=ae&&ae!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)?fk(ae):null;let car=null;try{car=ae&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null}catch(x){}
  const prev=S;try{S=Object.assign(seed(),o);norm();pzKeep(prev,S)}catch(x){S=prev;return}
- LJ=j;UST.length=0;RST.length=0;hideUndo();render();
+ LJ=j;UST.length=0;RST.length=0;hideUndo();qNear();render();
  vals.forEach(([k,o])=>{let el=null;try{el=document.querySelector(k)}catch(x){}if(!el)return;if('c' in o){if(el.value===o.v)el.checked=o.c}else if(el.value!==o.v&&el.type!=='file')el.value=o.v});
  if(ak){let el=null;try{el=document.querySelector(ak)}catch(x){}if(el&&document.activeElement!==el){el.focus({preventScroll:true});if(car&&el.setSelectionRange){try{el.setSelectionRange(car[0],car[1])}catch(x){}}}}}
 addEventListener('storage',e=>{if(e.key===KEY&&e.storageArea===localStorage)tabAdopt(e.newValue)});
@@ -4865,10 +4921,12 @@ function bootReset(){scrollTo(0,0);try{qoFix()}catch(e){}
   const f=c.rvf;if(f){const fm=Math.round((+f.acc||0)+(f.run&&f.start?Date.now()-f.start:0));if(fm>0){c.rvp=c.rvp||{};c.rvp[rvfK(f.kind,f.id,f.bk)]={ms:fm,d0:f.d0||today(),goal:f.goal}}c.rvf=null}
   c.timer={running:false,start:0,acc:0};c.sx=false;c.paused=c.paused||{};c.draft=[];if(c.sel)Object.assign(c.sel,{topic:'',groups:null,mt:'',mtMs:0,md:'',nt:'',lk:''})};
  clr(S);clr(S.alt);save()}
+/* os cadernos entram na memória antes de tudo: nenhuma tela, arrumação ou sincronização os vê faltando */
+qBoot().catch(()=>{QX.fail=true}).then(()=>{tabCheck();syLoad(); /* gravaram o histórico ou a sincronização enquanto os cadernos abriam: vale o gravado, não o lido no começo */QX.on=true;
 try{norm();trvInit();bootReset();setMode('study');toCurrent()}catch(x){}
 render();
 if(document.documentElement.classList.contains('navmini'))navMini(true);
-try{gateBoot()}catch(x){}try{syInit()}catch(x){}
+try{gateBoot()}catch(x){}try{syInit()}catch(x){}});
 /* App instalável: o service worker guarda o app para abrir sem internet (só fora do claude.ai, em https ou localhost). */
 if('serviceWorker' in navigator&&!(window.claude&&typeof window.claude.use==='function')&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>

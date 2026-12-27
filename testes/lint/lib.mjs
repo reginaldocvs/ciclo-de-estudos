@@ -15,6 +15,8 @@ export async function open({w=1280,h=800,fresh=true,data=null,off=0,cd=false,qza
  await p.goto('http://localhost:8765/');if(fresh)await p.evaluate(()=>localStorage.clear());if(process.env.FKOFF)data={...(data||{}),__fkoff:process.env.FKOFF}; /* check final: abrir dados com datas no futuro (estado do simzero) */if(data)await p.evaluate(d=>{for(const k in d)localStorage.setItem(k,d[k])},data);await p.goto('http://localhost:8765/');await W(500);if(!cd)await p.evaluate(()=>{try{S.cdOff=true;save()}catch(e){}});
  return {b,p,errs};
 }
+/* apaga o conteúdo dos cadernos deste navegador (IndexedDB, chaves antigas e memória), como num aparelho novo */
+export const qWipe=p=>p.evaluate(async()=>{const d=await qDb();await new Promise((ok,no)=>{const t=d.transaction('q','readwrite');t.objectStore('q').clear();t.oncomplete=()=>ok();t.onabort=()=>no(t.error)});Object.keys(localStorage).filter(k=>k.startsWith('ciclo-q-')&&k!=='ciclo-q-pend').forEach(k=>localStorage.removeItem(k));Object.keys(QC).forEach(k=>delete QC[k]);QX.raw={}});
 export const mk=p=>({
  ev:(f,...a)=>p.evaluate(f,...a),
  /* seletor do app (selField): abre pela seta/campo e escolhe a opção; sel lê o texto mostrado; opts lista as opções (e as indisponíveis com !) */

@@ -7,7 +7,7 @@
    - Restaurar backup pelo botão (bkin): o arquivo volta os dados.
    - Recarregar a página na aba Questões (e Revisão, Estatísticas) continua nela.
    Uso: node lint/acoes5.mjs [largura=390] */
-import {open,mk,W} from './lib.mjs';import fs from 'fs';import path from 'path';
+import {qWipe,open,mk,W} from './lib.mjs';import fs from 'fs';import path from 'path';
 const w=+(process.argv[2]||390);let bad=0;const ok=(c,m)=>{console.log((c?'OK    ':'FALHA ')+m);if(!c)bad++};
 const S0=JSON.parse(fs.readFileSync('dados/exemplo.json','utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;S0.sessions=[];S0.progress={};delete S0.qc;delete S0.qa;delete S0.qzp;delete S0.qnow;S0.qfim={rv:false,cad:true};
 const {b,p,errs}=await open({data:{'ciclo-estudos-v2':JSON.stringify(S0),'ciclo-welcome-skip':'1'},w,h:w<500?844:900});const x=mk(p);const ev=(f,...a)=>x.ev(f,...a);
@@ -53,7 +53,7 @@ await ev(()=>{ui.qed=null;ui.qedBack=null;render()});await W(200);
 /* restaurar backup pelo botão */
 const bk=await ev(()=>new Promise(res=>{const U=URL.createObjectURL;URL.createObjectURL=bl=>{bl.text().then(res);URL.createObjectURL=U;return U(bl)};const A=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){HTMLAnchorElement.prototype.click=A};bkOut()}));
 const bp=path.resolve('saida/acoes5-backup.json');fs.writeFileSync(bp,bk);
-const n0=await ev(()=>qcL().length);await ev(()=>{qcL().forEach(m=>{localStorage.removeItem('ciclo-q-'+m.id);delete QC[m.id]});S.qc=[];save();render()});
+const n0=await ev(()=>qcL().length);await qWipe(p);await ev(()=>{S.qc=[];save();render()});
 await ev(()=>{tab='cfg';render()});await W(300);
 let bt=await has('bkin');if(!bt){await ev(()=>{const e=document.querySelector('[data-act=menu],[data-act=mnopen],[data-act=more]');e&&e.click()});await W(250);bt=await has('bkin')}
 if(!bt){/* o botão fica nos ajustes: procura em qualquer tela aberta */for(const a of ['sett','cfg','about','info']){if(await has(a)){await tap(a);if(await has('bkin')){bt=true;break}}}}

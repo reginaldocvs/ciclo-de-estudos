@@ -4,7 +4,7 @@
    os assuntos marcados e Só as erradas, vazio com aviso, some ao sair; não aparece com uma aula só, no simulado nem com disciplinas misturadas;
    na questão, só depois de responder (e, no fim, só depois de entregar); a lista e os grupos não mostram a aula.
    Uso: node lint/qzaula.mjs [largura=390] */
-import {open,mk,W} from './lib.mjs';import fs from 'fs';
+import {qWipe,open,mk,W} from './lib.mjs';import fs from 'fs';
 const w=+(process.argv[2]||390),D=w>860;let bad=0;const ok=(c,m)=>{console.log((c?'OK    ':'FALHA ')+m);if(!c)bad++},eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m+(JSON.stringify(a)===JSON.stringify(b)?'':' '+JSON.stringify(a)+' x '+JSON.stringify(b)));
 const S0=JSON.parse(fs.readFileSync('dados/exemplo.json','utf8'));S0.timer={running:false,start:0,acc:0};S0.sx=false;for(const k of ['qc','qa','qerr','qh','qzp'])delete S0[k];
 const A2='Aula 02 - Classes Gramaticais (Bloco 2)',A4='Aula 04 - Classes Gramaticais (Bloco 4)',A10='Aula 10 - Verbo (Bloco 10)';
@@ -82,7 +82,7 @@ eq(await ev(c=>{const o=qLoad(c),n0=qcL().length;S.plans=S.plans||[];S.plans.pus
 /* backup e restaurar */
 const bk=await ev(async()=>{let B=null;const o=URL.createObjectURL;URL.createObjectURL=b=>{B=b;return o.call(URL,b)};const k=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=()=>{};bkOut();URL.createObjectURL=o;HTMLAnchorElement.prototype.click=k;return B.text()});
 eq(JSON.parse(bk).qbank[c].qs.map(q=>q.au).slice(0,3),[A10,A2,A4],'backup leva a aula');
-fs.writeFileSync(`saida/qzaula-${w}.json`,bk);await ev(()=>{Object.keys(localStorage).filter(k=>k.startsWith('ciclo-q-')).forEach(k=>localStorage.removeItem(k))});await p.reload();await W(500);
+fs.writeFileSync(`saida/qzaula-${w}.json`,bk);await qWipe(p);await p.reload();await W(500);
 const [fc]=await Promise.all([p.waitForFileChooser(),ev(()=>bkIn())]);await fc.accept([`saida/qzaula-${w}.json`]);await W(900);
 await ev(()=>{const b=[...document.querySelectorAll('#modal button')].find(b=>/restaurar|substituir/i.test(b.textContent));if(b)b.click()});await W(900);
 eq(await ev(c=>((qLoad(c)||{}).qs||[]).map(q=>q.au).slice(0,3),c),[A10,A2,A4],'restaurar o backup traz a aula de volta');

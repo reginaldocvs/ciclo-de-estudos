@@ -17,8 +17,8 @@ async function page({local,cloud,sync,lag,user}){const p=await b.newPage();const
  await p.setBypassServiceWorker(true);await p.setRequestInterception(true);p.on('request',r=>{const u=r.url();if(/gstatic\.com\/firebasejs/.test(u)){if(lag===undefined&&/never/.test(u))return r.abort();return r.respond({status:200,contentType:'text/javascript',body:/firebase-app-compat/.test(u)?FAKE:''})}r.continue()});
  await p.evaluateOnNewDocument((cloud,lag,user)=>{window.__lag=lag;window.__nouser=user==='nenhum';if(cloud){window.__cloud={'users/u1/ciclo/meta':{ts:cloud.ts,n:1,dev:'desk',size:cloud.j.length},'users/u1/ciclo/c0':{d:cloud.j,ts:cloud.ts}}}
   Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.__vis||'visible'})},cloud,lag,user);
- await p.goto('http://localhost:8765/');await p.evaluate((l,s)=>{localStorage.clear();localStorage.setItem('ciclo-estudos-v2',l);localStorage.setItem('ciclo-welcome-skip','1');localStorage.setItem('ciclo-dev','cel');if(s)localStorage.setItem('ciclo-sync',JSON.stringify(s))},JSON.stringify(local),sync);
- await p.reload();return {p,errs,ev:(f,...a)=>p.evaluate(f,...a)}}
+ /* os dados entram com o app fechado (outra página do mesmo endereço): aberto, ele regravaria os dele */await p.goto('http://localhost:8765/manifest.json');await p.evaluate((l,s)=>{localStorage.clear();localStorage.setItem('ciclo-estudos-v2',l);localStorage.setItem('ciclo-welcome-skip','1');localStorage.setItem('ciclo-dev','cel');if(s)localStorage.setItem('ciclo-sync',JSON.stringify(s))},JSON.stringify(local),sync);
+ await p.goto('http://localhost:8765/');return {p,errs,ev:(f,...a)=>p.evaluate(f,...a)}}
 const T0=Date.now()-3*3600e3,T1=Date.now()-600e3;
 // 1. celular desatualizado, conta com versão nova, rede com 1,5 s de atraso
 {const {p,errs,ev}=await page({local:OLD,cloud:{ts:T1,j:JSON.stringify(NEW)},sync:{ts:T0,dirty:false,lts:T0},lag:1500});
